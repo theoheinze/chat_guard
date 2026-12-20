@@ -13,11 +13,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
-/**
- * Hauptmenue von Chat-Guard.
- * Zeigt den Spieltitel, den persoenlichen lokalen Highscore vor Spielstart (FA10)
- * sowie die Schaltflaechen fuer Spielstart, Regeln und Rueckkehr zu darkIT.
- */
 public class MainMenuPanel extends JPanel {
 
     private final JLabel lblHighscore;
@@ -25,14 +20,10 @@ public class MainMenuPanel extends JPanel {
     private final JButton btnRules;
     private final JButton btnExitToCollection;
 
-    /**
-     * Erstellt das Hauptmenue-Panel mit zentriertem GridBagLayout.
-     */
     public MainMenuPanel() {
         setLayout(new BorderLayout());
         setBackground(new Color(236, 243, 250));
 
-        // Obere Titel-Leiste
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(new Color(31, 78, 121));
         headerPanel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
@@ -48,7 +39,6 @@ public class MainMenuPanel extends JPanel {
         headerPanel.add(titleLabel, BorderLayout.CENTER);
         headerPanel.add(subtitleLabel, BorderLayout.SOUTH);
 
-        // Zentrierter Inhalt mit Highscore-Karte und Buttons
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -56,7 +46,6 @@ public class MainMenuPanel extends JPanel {
         gbc.insets = new Insets(12, 12, 12, 12);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Highscore-Karte
         JPanel highscoreCard = new JPanel(new BorderLayout(6, 6));
         highscoreCard.setBackground(Color.WHITE);
         highscoreCard.setBorder(BorderFactory.createCompoundBorder(
@@ -64,7 +53,7 @@ public class MainMenuPanel extends JPanel {
                 BorderFactory.createEmptyBorder(16, 36, 16, 36)
         ));
 
-        JLabel lblRecordTitle = new JLabel("DEIN PERSOENLICHER HIGHSCORE", SwingConstants.CENTER);
+        JLabel lblRecordTitle = new JLabel("DEIN PERSÖNLICHER HIGHSCORE", SwingConstants.CENTER);
         lblRecordTitle.setFont(new Font("SansSerif", Font.BOLD, 13));
         lblRecordTitle.setForeground(new Color(100, 115, 130));
 
@@ -78,8 +67,7 @@ public class MainMenuPanel extends JPanel {
         gbc.gridy = 0;
         centerPanel.add(highscoreCard, gbc);
 
-        // Grosser gruener Start-Button
-        btnStart = new JButton("Spiel Starten");
+        btnStart = new JButton("Spiel starten");
         btnStart.setFont(new Font("SansSerif", Font.BOLD, 22));
         btnStart.setBackground(new Color(46, 160, 67));
         btnStart.setForeground(Color.WHITE);
@@ -89,7 +77,6 @@ public class MainMenuPanel extends JPanel {
         gbc.gridy = 1;
         centerPanel.add(btnStart, gbc);
 
-        // Anleitung-Button
         btnRules = new JButton("Regeln & Anleitung");
         btnRules.setFont(new Font("SansSerif", Font.BOLD, 16));
         btnRules.setBackground(new Color(31, 78, 121));
@@ -100,8 +87,7 @@ public class MainMenuPanel extends JPanel {
         gbc.gridy = 2;
         centerPanel.add(btnRules, gbc);
 
-        // Zurueck zur Spielesammlung
-        btnExitToCollection = new JButton("Zurueck zu darkIT");
+        btnExitToCollection = new JButton("Zurück zu darkIT");
         btnExitToCollection.setFont(new Font("SansSerif", Font.PLAIN, 15));
         btnExitToCollection.setBackground(new Color(220, 226, 232));
         btnExitToCollection.setForeground(new Color(40, 40, 40));
@@ -111,8 +97,7 @@ public class MainMenuPanel extends JPanel {
         gbc.gridy = 3;
         centerPanel.add(btnExitToCollection, gbc);
 
-        // Fusszeile
-        JLabel footerLabel = new JLabel("darkIT Spielesammlung  |  Fuer Kinder & Jugendliche (6-14 Jahre)", SwingConstants.CENTER);
+        JLabel footerLabel = new JLabel("darkIT Spielesammlung  |  Für Kinder & Jugendliche (6–14 Jahre)", SwingConstants.CENTER);
         footerLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
         footerLabel.setForeground(new Color(100, 110, 120));
         footerLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 12, 10));
@@ -122,11 +107,6 @@ public class MainMenuPanel extends JPanel {
         add(footerLabel, BorderLayout.SOUTH);
     }
 
-    /**
-     * Aktualisiert den im Hauptmenue angezeigten persoenlichen Highscore.
-     *
-     * @param highscore Aktueller Highscore
-     */
     public void setHighscore(int highscore) {
         lblHighscore.setText(highscore + " Punkte");
     }

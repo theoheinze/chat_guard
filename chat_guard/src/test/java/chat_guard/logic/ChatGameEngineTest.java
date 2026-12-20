@@ -5,14 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Automatisierte JUnit-5-Tests fuer die Spiellogik von Chat-Guard (AP5).
- */
 class ChatGameEngineTest {
 
     @TempDir
@@ -58,7 +56,7 @@ class ChatGameEngineTest {
         });
 
         engine.startGame(1);
-        // 4 korrekte Nachrichten nacheinander ausloesen (50 + 4 * 15 = 100 gekappt)
+        // 4 richtige Antworten: 50 + 4 * 15 = 100 (gekappt)
         for (int i = 0; i < 4; i++) {
             engine.updateGameTick();
             ChatMessage msg = received.get();
@@ -94,7 +92,6 @@ class ChatGameEngineTest {
         ChatMessage msg = received.get();
         assertNotNull(msg);
 
-        // Bewusst falsche Antwort waehlen
         ResponseType wrong = (msg.getCorrectResponse() == ResponseType.NETT_ANTWORTEN)
                 ? ResponseType.BLOCKIEREN
                 : ResponseType.NETT_ANTWORTEN;
@@ -125,7 +122,6 @@ class ChatGameEngineTest {
         });
 
         engine.startGame(1);
-        // Durch wiederholte Timeouts Barometer auf 0 bringen
         for (int i = 0; i < 4; i++) {
             engine.updateGameTick();
             if (received.get() != null) {
@@ -136,6 +132,110 @@ class ChatGameEngineTest {
         assertEquals(0, engine.getBarometerValue());
         assertFalse(engine.isRunning());
         assertTrue(gameOverTriggered.get());
+    }
+
+    @Test
+    void testMessageTimeLimitExpiresAndPenalizesBarometer() {
+        AtomicReference<ChatMessage> received = new AtomicReference<>();
+        AtomicReference<ChatMessage> expired = new AtomicReference<>();
+
+        engine.addEventListener(new TestListener() {
+            @Override
+            public void onMessageReceived(ChatMessage message) {
+                received.set(message);
+            }
+
+            @Override
+            public void onMessageExpired(ChatMessage message) {
+                expired.set(message);
+            }
+        });
+
+        engine.startGame(1);
+        engine.updateGameTick();
+        ChatMessage msg = received.get();
+        assertNotNull(msg);
+        assertEquals(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS, engine.getRemainingTimeMs(msg.getId()));
+
+        // Teilweise herunterzählen: Nachricht bleibt offen
+        engine.advanceTimers(5_000);
+        assertEquals(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS - 5_000, engine.getRemainingTimeMs(msg.getId()));
+        assertNull(expired.get());
+        assertEquals(50, engine.getBarometerValue());
+
+        // Restzeit ablaufen lassen: Nachricht verfällt und Barometer sinkt
+        engine.advanceTimers(10_000);
+        assertEquals(msg, expired.get());
+        assertEquals(0, engine.getRemainingTimeMs(msg.getId()));
+        assertEquals(35, engine.getBarometerValue());
+
+        // Nachträgliche Antwort auf abgelaufene Nachricht darf keine Punkte mehr geben
+        engine.processUserAction(msg.getId(), msg.getCorrectResponse());
+        assertEquals(0, engine.getScore());
+        assertEquals(35, engine.getBarometerValue());
+    }
+
+    @Test
+    void testPausedGameStopsMessageTimers() {
+        AtomicReference<ChatMessage> received = new AtomicReference<>();
+        AtomicReference<ChatMessage> expired = new AtomicReference<>();
+
+        engine.addEventListener(new TestListener() {
+            @Override
+            public void onMessageReceived(ChatMessage message) {
+                received.set(message);
+            }
+
+            @Override
+            public void onMessageExpired(ChatMessage message) {
+                expired.set(message);
+            }
+        });
+
+        engine.startGame(2);
+        engine.updateGameTick();
+        ChatMessage msg = received.get();
+        assertNotNull(msg);
+        assertEquals(ScenarioLoader.LEVEL_2_TIME_LIMIT_MS, engine.getRemainingTimeMs(msg.getId()));
+
+        engine.advanceTimers(3_000);
+        int remainingBeforePause = engine.getRemainingTimeMs(msg.getId());
+        assertEquals(ScenarioLoader.LEVEL_2_TIME_LIMIT_MS - 3_000, remainingBeforePause);
+
+        // Während Pause oder Dialog darf keine Zeit verstreichen
+        engine.pauseGame();
+        engine.advanceTimers(20_000);
+        assertEquals(remainingBeforePause, engine.getRemainingTimeMs(msg.getId()));
+        assertNull(expired.get());
+        assertEquals(50, engine.getBarometerValue());
+
+        // Nach dem Fortsetzen läuft der Timer regulär weiter
+        engine.resumeGame();
+        engine.advanceTimers(remainingBeforePause);
+        assertEquals(msg, expired.get());
+        assertEquals(35, engine.getBarometerValue());
+    }
+
+    @Test
+    void testScenariosProvidePreparedRepliesAndLevelTimeLimits() {
+        ScenarioLoader loader = new ScenarioLoader();
+
+        for (int level = 1; level <= 3; level++) {
+            int expectedLimit = ScenarioLoader.getTimeLimitMsForLevel(level);
+            List<ChatRoom> rooms = loader.loadScenariosForLevel(level);
+            assertFalse(rooms.isEmpty());
+
+            for (ChatRoom room : rooms) {
+                for (ChatMessage msg : room.getAllMessages()) {
+                    assertNotNull(msg.getPreparedReply());
+                    assertFalse(msg.getPreparedReply().isBlank(), "Fehlende Antwort für " + msg.getId());
+                    assertEquals(expectedLimit, msg.getTimeLimitMs(), "Falsches Zeitlimit für " + msg.getId());
+                }
+            }
+        }
+
+        assertTrue(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS > ScenarioLoader.LEVEL_2_TIME_LIMIT_MS);
+        assertTrue(ScenarioLoader.LEVEL_2_TIME_LIMIT_MS > ScenarioLoader.LEVEL_3_TIME_LIMIT_MS);
     }
 
     @Test

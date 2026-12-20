@@ -7,10 +7,7 @@ import javax.swing.JPanel;
 import java.awt.CardLayout;
 
 /**
- * Zentrales Container-Panel von Chat-Guard (NFA4).
- * Kapselt alle Ansichten (Hauptmenue, Spielfeld, Game Over, Victory) ueber ein
- * {@link CardLayout} in einem einzigen {@link JPanel}, sodass das Spiel nahtlos
- * in das Hauptfenster der Spielesammlung darkIT eingebunden werden kann.
+ * Zentrales Panel von Chat-Guard zur Einbindung in das Hauptfenster von darkIT.
  */
 public class ChatGuardMainPanel extends JPanel {
 
@@ -32,18 +29,10 @@ public class ChatGuardMainPanel extends JPanel {
 
     private int currentLevel = 1;
 
-    /**
-     * Standardkonstruktor fuer den eigenstaendigen Start.
-     */
     public ChatGuardMainPanel() {
         this(() -> System.exit(0));
     }
 
-    /**
-     * Konstruktor fuer die Integration in die Spielesammlung darkIT.
-     *
-     * @param onExitToDarkIT Callback, der beim Klick auf "Zurueck zu darkIT" aufgerufen wird
-     */
     public ChatGuardMainPanel(Runnable onExitToDarkIT) {
         this.onExitToDarkIT = onExitToDarkIT != null ? onExitToDarkIT : () -> {};
         this.cardLayout = new CardLayout();
@@ -85,9 +74,6 @@ public class ChatGuardMainPanel extends JPanel {
         showMainMenu();
     }
 
-    /**
-     * Zeigt das Hauptmenue an und aktualisiert den gespeicherten Highscore.
-     */
     public void showMainMenu() {
         gamePanel.stopAllTimers();
         engine.stopGame();
@@ -95,28 +81,31 @@ public class ChatGuardMainPanel extends JPanel {
         cardLayout.show(this, CARD_MENU);
     }
 
-    /**
-     * Startet das angegebene Level und wechselt in die Chat-Ansicht.
-     *
-     * @param level Zu startende Spielstufe (1 bis 3)
-     */
     public void startGame(int level) {
         this.currentLevel = level;
         cardLayout.show(this, CARD_GAME);
         gamePanel.startLevel(level);
     }
 
-    /**
-     * Stoppt alle laufenden Timer sauber, bevor das Panel aus darkIT entfernt wird.
-     */
     public void cleanup() {
         gamePanel.stopAllTimers();
         engine.stopGame();
     }
 
+    private void openRulesDialog() {
+        boolean pausedByDialog = gamePanel.pauseForDialog();
+        try {
+            new RulesDialog(this).setVisible(true);
+        } finally {
+            if (pausedByDialog) {
+                gamePanel.resumeAfterDialog();
+            }
+        }
+    }
+
     private void bindNavigationEvents() {
         menuPanel.getBtnStart().addActionListener(e -> startGame(1));
-        menuPanel.getBtnRules().addActionListener(e -> new RulesDialog(this).setVisible(true));
+        menuPanel.getBtnRules().addActionListener(e -> openRulesDialog());
         menuPanel.getBtnExitToCollection().addActionListener(e -> {
             cleanup();
             onExitToDarkIT.run();

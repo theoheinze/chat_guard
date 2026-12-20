@@ -1,9 +1,5 @@
 package chat_guard.logic;
 
-/**
- * Bewertet die Moderationsentscheidung der Spielerin oder des Spielers
- * fuer eine gegebene {@link ChatMessage}.
- */
 public class SecurityEvaluator {
 
     private static final int POINTS_CORRECT = 150;
@@ -11,23 +7,15 @@ public class SecurityEvaluator {
     private static final int BAROMETER_LOSS_THREAT = -25;
     private static final int BAROMETER_LOSS_HARMLESS = -15;
 
-    /**
-     * Vergleicht die gewaehlte Reaktion mit der erwarteten Antwort der Nachricht
-     * und berechnet Punkte- sowie Barometeraenderungen.
-     *
-     * @param message        Die zu bewertende Chat-Nachricht
-     * @param chosenResponse Die ausgewaehlte Moderationsaktion
-     * @return Ein {@link EvaluationResult} mit dem Ergebnis der Pruefung
-     */
     public EvaluationResult evaluateResponse(ChatMessage message, ResponseType chosenResponse) {
         if (message == null || chosenResponse == null) {
-            throw new IllegalArgumentException("Nachricht und Antwort duerfen nicht null sein.");
+            throw new IllegalArgumentException("Nachricht und Antwort dürfen nicht null sein.");
         }
 
         boolean isCorrect = (message.getCorrectResponse() == chosenResponse);
 
-        // Bei Bedrohungen (Phishing/Mobbing) werden Melden und Blockieren oft beide als sicher akzeptiert,
-        // sofern die jeweilige Nachricht nicht explizit Aufhoeren! erfordert.
+        // Bei schweren Bedrohungen zählen Melden und Blockieren gleichermaßen als sicher,
+        // solange die Nachricht nicht gezielt ein "Aufhören!" verlangt.
         if (!isCorrect && message.isPhishingOrMobbing()
                 && (message.getCorrectResponse() == ResponseType.MELDEN || message.getCorrectResponse() == ResponseType.BLOCKIEREN)
                 && (chosenResponse == ResponseType.MELDEN || chosenResponse == ResponseType.BLOCKIEREN)) {

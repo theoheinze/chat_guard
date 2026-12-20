@@ -11,12 +11,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 
-/**
- * Obere Statusleiste im Spielfeld.
- * Zeigt das aktuelle Level, das Sicherheitsbarometer ({@link JProgressBar}),
- * den Punktestand, die Pause-/Ton-Buttons sowie den erarbeitbaren
- * "Internet-Sheriff"-Rettungsanker.
- */
 public class StatusBarPanel extends JPanel {
 
     private final JLabel lblLevel;
@@ -27,19 +21,15 @@ public class StatusBarPanel extends JPanel {
     private final JButton btnMute;
     private final JButton btnBack;
 
-    /**
-     * Erstellt die obere Statusleiste mit allen Steuerelementen.
-     */
     public StatusBarPanel() {
         setLayout(new BorderLayout(12, 8));
         setBackground(new Color(31, 78, 121));
         setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
-        // Linker Bereich: Level & Zurueck
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftPanel.setOpaque(false);
 
-        btnBack = new JButton("Menue");
+        btnBack = new JButton("Menü");
         btnBack.setFont(new Font("SansSerif", Font.BOLD, 13));
         btnBack.setFocusPainted(false);
 
@@ -50,7 +40,6 @@ public class StatusBarPanel extends JPanel {
         leftPanel.add(btnBack);
         leftPanel.add(lblLevel);
 
-        // Mittlerer Bereich: Sicherheitsbarometer + Score
         JPanel centerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
         centerPanel.setOpaque(false);
 
@@ -73,7 +62,6 @@ public class StatusBarPanel extends JPanel {
         centerPanel.add(barBarometer);
         centerPanel.add(lblScore);
 
-        // Rechter Bereich: Internet-Sheriff + Pause + Ton
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightPanel.setOpaque(false);
 
@@ -100,21 +88,10 @@ public class StatusBarPanel extends JPanel {
         add(rightPanel, BorderLayout.EAST);
     }
 
-    /**
-     * Aktualisiert das angezeigte Level.
-     *
-     * @param level Aktuelle Spielstufe (1 bis 3)
-     */
     public void setLevel(int level) {
         lblLevel.setText("Level " + level);
     }
 
-    /**
-     * Aktualisiert Sicherheitsbarometer und Punktestand.
-     *
-     * @param score          Aktueller Punktestand
-     * @param barometerValue Aktueller Wert zwischen 0 und 100
-     */
     public void updateStats(int score, int barometerValue) {
         lblScore.setText("Punkte: " + score);
         barBarometer.setValue(barometerValue);
@@ -129,12 +106,6 @@ public class StatusBarPanel extends JPanel {
         }
     }
 
-    /**
-     * Aktualisiert Zustand und Aussehen des Internet-Sheriff-Buttons.
-     *
-     * @param unlocked {@code true}, sobald 100 % Barometer erreicht wurden
-     * @param used     {@code true}, nachdem der Sheriff im Level eingesetzt wurde
-     */
     public void setSheriffStatus(boolean unlocked, boolean used) {
         if (used) {
             btnSheriff.setEnabled(false);
@@ -143,7 +114,7 @@ public class StatusBarPanel extends JPanel {
             btnSheriff.setForeground(Color.DARK_GRAY);
         } else if (unlocked) {
             btnSheriff.setEnabled(true);
-            btnSheriff.setText("Internet-Sheriff [S]");
+            btnSheriff.setText("Internet-Sheriff");
             btnSheriff.setBackground(new Color(243, 156, 18));
             btnSheriff.setForeground(Color.BLACK);
         } else {

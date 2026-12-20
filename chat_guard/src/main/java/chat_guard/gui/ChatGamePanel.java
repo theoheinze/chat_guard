@@ -6,17 +6,14 @@ import chat_guard.logic.ChatMessage;
 import chat_guard.logic.ChatRoom;
 import chat_guard.logic.ResponseType;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.BorderLayout;
@@ -24,7 +21,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -33,11 +29,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hauptspielfeld von Chat-Guard (Messenger-Oberflaeche).
- * Implementiert {@link ChatGameEventListener}, um Ereignisse aus der
- * {@link ChatGameEngine} sauber in Java Swing darzustellen.
+ * Spielfeld mit Chat-Kanälen, Nachrichtenverlauf, Countdown-Timer und vier Maus-Buttons.
  */
 public class ChatGamePanel extends JPanel implements ChatGameEventListener {
+
+    private static final int COUNTDOWN_TICK_MS = 100;
 
     private final ChatGameEngine engine;
     private final SoundPlayer soundPlayer;
@@ -56,24 +52,16 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     private String currentRoomId;
     private MessageBubblePanel selectedBubble;
     private Timer messageTimer;
+    private Timer countdownTimer;
+    private boolean manuallyPaused;
     private int currentLevel;
 
-    /**
-     * Callback-Schnittstelle zur Navigation zwischen den Hauptscreens.
-     */
     public interface GameNavigationCallback {
         void onReturnToMenu();
         void onShowGameOver(int finalScore);
         void onShowVictory(int level, int finalScore, int barometer, boolean isNewHighscore);
     }
 
-    /**
-     * Erstellt das Spielfeld mit Statusleiste, Raumauswahl, Chatverlauf und 4 Moderations-Buttons.
-     *
-     * @param engine             Zentrale Spiellogik-Engine
-     * @param soundPlayer        Audio-Player fuer Soundeffekte
-     * @param navigationCallback Callback fuer Bildschirmwechsel
-     */
     public ChatGamePanel(ChatGameEngine engine,
                          SoundPlayer soundPlayer,
                          GameNavigationCallback navigationCallback) {
@@ -84,17 +72,15 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         setLayout(new BorderLayout(0, 0));
         setBackground(Color.WHITE);
 
-        // 1. Obere Statusleiste
         this.statusBar = new StatusBarPanel();
         add(statusBar, BorderLayout.NORTH);
 
-        // 2. Linke Seitenleiste fuer Chat-Raeume (FA9: Mehrkanal-Moderation)
         JPanel westWrapper = new JPanel(new BorderLayout());
         westWrapper.setPreferredSize(new Dimension(210, 0));
         westWrapper.setBackground(new Color(240, 244, 248));
         westWrapper.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(210, 215, 222)));
 
-        JLabel lblRoomsHeader = new JLabel("  Chat-Kanaele");
+        JLabel lblRoomsHeader = new JLabel("  Chat-Kanäle");
         lblRoomsHeader.setFont(new Font("SansSerif", Font.BOLD, 15));
         lblRoomsHeader.setForeground(new Color(31, 78, 121));
         lblRoomsHeader.setPreferredSize(new Dimension(210, 40));
@@ -108,7 +94,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         westWrapper.add(roomListPanel, BorderLayout.CENTER);
         add(westWrapper, BorderLayout.WEST);
 
-        // 3. Mittlerer Chatverlauf
         this.chatHistoryContainer = new JPanel();
         this.chatHistoryContainer.setLayout(new BoxLayout(chatHistoryContainer, BoxLayout.Y_AXIS));
         this.chatHistoryContainer.setBackground(Color.WHITE);
@@ -119,7 +104,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         this.chatScrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(chatScrollPane, BorderLayout.CENTER);
 
-        // 4. Untere 4 Moderations-Buttons
         JPanel actionPanel = new JPanel(new GridLayout(1, 4, 12, 0));
         actionPanel.setBackground(new Color(245, 247, 250));
         actionPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -127,25 +111,20 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
                 BorderFactory.createEmptyBorder(12, 16, 12, 16)
         ));
 
-        actionPanel.add(createActionButton("[1] Nett antworten", new Color(46, 160, 67), ResponseType.NETT_ANTWORTEN));
-        actionPanel.add(createActionButton("[2] Aufhoeren!", new Color(230, 126, 34), ResponseType.AUFHOEREN));
-        actionPanel.add(createActionButton("[3] Blockieren", new Color(192, 57, 43), ResponseType.BLOCKIEREN));
-        actionPanel.add(createActionButton("[4] Melden", new Color(31, 78, 121), ResponseType.MELDEN));
+        actionPanel.add(createActionButton(new Color(46, 160, 67), ResponseType.NETT_ANTWORTEN));
+        actionPanel.add(createActionButton(new Color(230, 126, 34), ResponseType.AUFHOEREN));
+        actionPanel.add(createActionButton(new Color(192, 57, 43), ResponseType.BLOCKIEREN));
+        actionPanel.add(createActionButton(new Color(31, 78, 121), ResponseType.MELDEN));
 
         add(actionPanel, BorderLayout.SOUTH);
 
         bindStatusBarListeners();
-        setupKeyBindings();
     }
 
-    /**
-     * Startet eine neue Runde fuer die gewaehlte Spielstufe und setzt die Oberflaeche zurueck.
-     *
-     * @param level Spielstufe (1 bis 3)
-     */
     public void startLevel(int level) {
         stopAllTimers();
         this.currentLevel = level;
+        this.manuallyPaused = false;
         this.roomButtons.clear();
         this.roomBubbles.clear();
         this.bubbleByMessageId.clear();
@@ -186,7 +165,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         updateRoomButtonBadges();
         switchRoom(currentRoomId);
 
-        // Sofort die erste Nachricht ausspielen, danach per Timer
+        // Erste Nachricht direkt ausspielen, danach per Timer
         engine.updateGameTick();
 
         messageTimer = new Timer(engine.getRecommendedTimerDelayMs(), e -> {
@@ -195,21 +174,62 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
                 messageTimer.setDelay(engine.getRecommendedTimerDelayMs());
             }
         });
-        messageTimer.start();
+        countdownTimer = new Timer(COUNTDOWN_TICK_MS, e -> engine.advanceTimers(COUNTDOWN_TICK_MS));
+        startActiveTimers();
     }
 
-    /**
-     * Stoppt alle laufenden Swing-Timer (wichtig gegen Speicherlecks beim Verlassen).
-     */
     public void stopAllTimers() {
         if (messageTimer != null) {
             messageTimer.stop();
             messageTimer = null;
         }
+        if (countdownTimer != null) {
+            countdownTimer.stop();
+            countdownTimer = null;
+        }
     }
 
-    private JButton createActionButton(String text, Color bgColor, ResponseType responseType) {
-        JButton btn = new JButton(text);
+    /**
+     * Pausiert Spiel und Timer für einen geöffneten Dialog, falls die Runde aktiv läuft.
+     *
+     * @return {@code true}, wenn dieser Aufruf die Pause ausgelöst hat
+     */
+    public boolean pauseForDialog() {
+        if (!engine.isRunning() || engine.isPaused()) {
+            return false;
+        }
+        engine.pauseGame();
+        pauseActiveTimers();
+        return true;
+    }
+
+    public void resumeAfterDialog() {
+        if (engine.isRunning() && !manuallyPaused) {
+            engine.resumeGame();
+            startActiveTimers();
+        }
+    }
+
+    private void startActiveTimers() {
+        if (messageTimer != null) {
+            messageTimer.start();
+        }
+        if (countdownTimer != null) {
+            countdownTimer.start();
+        }
+    }
+
+    private void pauseActiveTimers() {
+        if (messageTimer != null) {
+            messageTimer.stop();
+        }
+        if (countdownTimer != null) {
+            countdownTimer.stop();
+        }
+    }
+
+    private JButton createActionButton(Color bgColor, ResponseType responseType) {
+        JButton btn = new JButton(responseType.getLabel());
         btn.setFont(new Font("SansSerif", Font.BOLD, 15));
         btn.setBackground(bgColor);
         btn.setForeground(Color.WHITE);
@@ -221,7 +241,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
     private void bindStatusBarListeners() {
         statusBar.getBtnSheriff().addActionListener(e -> handleSheriffClick());
-
         statusBar.getBtnPause().addActionListener(e -> togglePause());
 
         statusBar.getBtnMute().addActionListener(e -> {
@@ -237,40 +256,19 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         });
     }
 
-    private void setupKeyBindings() {
-        bindKey("1", "action1", () -> handleResponseClick(ResponseType.NETT_ANTWORTEN));
-        bindKey("2", "action2", () -> handleResponseClick(ResponseType.AUFHOEREN));
-        bindKey("3", "action3", () -> handleResponseClick(ResponseType.BLOCKIEREN));
-        bindKey("4", "action4", () -> handleResponseClick(ResponseType.MELDEN));
-        bindKey("S", "sheriff", this::handleSheriffClick);
-        bindKey("P", "pause", this::togglePause);
-    }
-
-    private void bindKey(String key, String actionName, Runnable action) {
-        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), actionName);
-        getActionMap().put(actionName, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                action.run();
-            }
-        });
-    }
-
     private void togglePause() {
         if (!engine.isRunning()) {
             return;
         }
         if (engine.isPaused()) {
+            manuallyPaused = false;
             engine.resumeGame();
-            if (messageTimer != null) {
-                messageTimer.start();
-            }
+            startActiveTimers();
             statusBar.getBtnPause().setText("Pause");
         } else {
+            manuallyPaused = true;
             engine.pauseGame();
-            if (messageTimer != null) {
-                messageTimer.stop();
-            }
+            pauseActiveTimers();
             statusBar.getBtnPause().setText("Weiter");
         }
     }
@@ -284,14 +282,12 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
             return;
         }
 
-        String msgId = target.getMessage().getId();
-        boolean wasCorrect = target.getMessage().getCorrectResponse() == responseType
-                || (target.getMessage().isPhishingOrMobbing()
-                && (responseType == ResponseType.MELDEN || responseType == ResponseType.BLOCKIEREN));
+        ChatMessage message = target.getMessage();
+        boolean wasCorrect = engine.isCorrectResponse(message, responseType);
 
         openBubbles.remove(target);
         if (wasCorrect) {
-            target.markResolved("Sicher moderiert (" + responseType.getLabel() + ")", true);
+            target.markResolved(formatSuccessReply(message, responseType), true);
             soundPlayer.playSound("success.wav");
         } else {
             target.markResolved("Falsch reagiert (" + responseType.getLabel() + ")", false);
@@ -304,16 +300,26 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         selectNextOpenBubbleInCurrentRoom();
         updateRoomButtonBadges();
 
-        engine.processUserAction(msgId, responseType);
+        engine.processUserAction(message.getId(), responseType);
+    }
+
+    private String formatSuccessReply(ChatMessage message, ResponseType responseType) {
+        String prepared = message.getPreparedReply();
+        if (prepared == null || prepared.isBlank()) {
+            return "Sicher moderiert (" + responseType.getLabel() + ")";
+        }
+        if (responseType == ResponseType.NETT_ANTWORTEN || responseType == ResponseType.AUFHOEREN) {
+            return "Du: " + prepared;
+        }
+        return responseType.getLabel() + ": " + prepared;
     }
 
     private void handleSheriffClick() {
-        if (!engine.isRunning() || !engine.isSheriffUnlocked() || engine.isSheriffUsed()) {
+        if (!engine.isRunning() || engine.isPaused() || !engine.isSheriffUnlocked() || engine.isSheriffUsed()) {
             return;
         }
         soundPlayer.playSound("sheriff_fanfare.wav");
 
-        // Offene Bedrohungen optisch als vom Sheriff bereinigt markieren
         List<MessageBubblePanel> toRemove = new ArrayList<>();
         for (MessageBubblePanel bubble : openBubbles) {
             if (bubble.getMessage().isPhishingOrMobbing()) {
@@ -322,6 +328,10 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
             }
         }
         openBubbles.removeAll(toRemove);
+        if (toRemove.contains(selectedBubble)) {
+            selectedBubble = null;
+            selectNextOpenBubbleInCurrentRoom();
+        }
 
         MessageBubblePanel sheriffMsg = new MessageBubblePanel(
                 "Internet-Sheriff",
@@ -417,10 +427,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Implementierung des ChatGameEventListener (Observer-Pattern)
-    // -------------------------------------------------------------------------
-
     @Override
     public void onMessageReceived(ChatMessage message) {
         MessageBubblePanel bubble = new MessageBubblePanel(message);
@@ -452,21 +458,42 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     }
 
     @Override
+    public void onMessageTimerUpdated(String messageId, int remainingMs, int totalMs) {
+        MessageBubblePanel bubble = bubbleByMessageId.get(messageId);
+        if (bubble != null && openBubbles.contains(bubble)) {
+            bubble.updateRemainingTime(remainingMs, totalMs);
+        }
+    }
+
+    @Override
+    public void onMessageExpired(ChatMessage message) {
+        MessageBubblePanel bubble = bubbleByMessageId.get(message.getId());
+        if (bubble != null) {
+            openBubbles.remove(bubble);
+            bubble.markExpired();
+            soundPlayer.playSound("warning.wav");
+
+            if (selectedBubble == bubble) {
+                selectedBubble = null;
+            }
+            selectNextOpenBubbleInCurrentRoom();
+            updateRoomButtonBadges();
+        }
+    }
+
+    @Override
     public void onScoreUpdated(int score, int barometerValue) {
         statusBar.updateStats(score, barometerValue);
     }
 
     @Override
     public void onFeedbackTriggered(String explanation) {
-        if (messageTimer != null) {
-            messageTimer.stop();
-        }
-        FeedbackDialog dialog = new FeedbackDialog(this, explanation);
-        dialog.setVisible(true);
+        pauseActiveTimers();
+        new FeedbackDialog(this, explanation).setVisible(true);
 
-        engine.resumeGame();
-        if (engine.isRunning() && messageTimer != null) {
-            messageTimer.start();
+        if (engine.isRunning() && !manuallyPaused) {
+            engine.resumeGame();
+            startActiveTimers();
         }
     }
 

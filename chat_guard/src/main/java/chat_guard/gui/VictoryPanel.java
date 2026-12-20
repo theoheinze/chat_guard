@@ -13,11 +13,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
-/**
- * Erfolgs- und Auswertungsbildschirm nach Abschluss eines Levels (FA8 / UC-05).
- * Zeigt Sterne-Bewertung, Punktestand sowie eine Hervorhebung bei neuem
- * persoenlichem Highscore (FA10).
- */
 public class VictoryPanel extends JPanel {
 
     private final JLabel lblTitle;
@@ -28,9 +23,6 @@ public class VictoryPanel extends JPanel {
     private final JButton btnReplay;
     private final JButton btnMainMenu;
 
-    /**
-     * Erstellt den Sieges- und Auswertungsscreen.
-     */
     public VictoryPanel() {
         setLayout(new BorderLayout());
         setBackground(new Color(235, 245, 238));
@@ -74,7 +66,7 @@ public class VictoryPanel extends JPanel {
         gbc.gridy = 3;
         card.add(lblHighscoreNotice, gbc);
 
-        btnNextLevel = new JButton("Naechstes Level");
+        btnNextLevel = new JButton("Nächstes Level");
         btnNextLevel.setFont(new Font("SansSerif", Font.BOLD, 17));
         btnNextLevel.setBackground(new Color(46, 160, 67));
         btnNextLevel.setForeground(Color.WHITE);
@@ -92,7 +84,7 @@ public class VictoryPanel extends JPanel {
         gbc.gridy = 5;
         card.add(btnReplay, gbc);
 
-        btnMainMenu = new JButton("Zurueck zum Hauptmenue");
+        btnMainMenu = new JButton("Zurück zum Hauptmenü");
         btnMainMenu.setFont(new Font("SansSerif", Font.PLAIN, 15));
         btnMainMenu.setBackground(new Color(220, 226, 232));
         btnMainMenu.setForeground(new Color(40, 40, 40));
@@ -105,14 +97,6 @@ public class VictoryPanel extends JPanel {
         add(centerWrapper, BorderLayout.CENTER);
     }
 
-    /**
-     * Aktualisiert die Auswertungsdaten fuer das abgeschlossene Level.
-     *
-     * @param level          Abgeschlossene Spielstufe (1 bis 3)
-     * @param score          Erreichter Punktestand
-     * @param barometer      Restlicher Barometerwert
-     * @param isNewHighscore {@code true}, wenn ein neuer persoenlicher Rekord erzielt wurde
-     */
     public void updateResult(int level, int score, int barometer, boolean isNewHighscore) {
         lblTitle.setText("Level " + level + " erfolgreich gemeistert!");
         lblScore.setText("Punktestand: " + score + " Punkte");
@@ -126,9 +110,9 @@ public class VictoryPanel extends JPanel {
         }
 
         if (isNewHighscore) {
-            lblHighscoreNotice.setText("NEUER PERSOENLICHER HIGHSCORE!");
+            lblHighscoreNotice.setText("NEUER PERSÖNLICHER HIGHSCORE!");
         } else {
-            lblHighscoreNotice.setText("Starke Moderation! Alle Gefahren abgewehrt.");
+            lblHighscoreNotice.setText("Gute Moderation! Alle Gefahren abgewehrt.");
         }
 
         btnNextLevel.setVisible(level < 3);

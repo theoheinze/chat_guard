@@ -1,12 +1,8 @@
 package chat_guard.logic;
 
-/**
- * Repraesentiert die vier moeglichen Moderations-Reaktionen der Spielerin
- * oder des Spielers auf eine eingehende Chat-Nachricht.
- */
 public enum ResponseType {
     NETT_ANTWORTEN("Nett antworten"),
-    AUFHOEREN("Aufhoeren!"),
+    AUFHOEREN("Aufhören!"),
     BLOCKIEREN("Blockieren"),
     MELDEN("Melden");
 
@@ -16,11 +12,6 @@ public enum ResponseType {
         this.label = label;
     }
 
-    /**
-     * Gibt die fuer die GUI vorgesehene Beschriftung des Buttons zurueck.
-     *
-     * @return Anzeigename der Reaktionsmoeglichkeit
-     */
     public String getLabel() {
         return label;
     }

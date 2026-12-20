@@ -5,6 +5,7 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
@@ -15,21 +16,10 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Window;
 
-/**
- * Modales Erklaerungs-Pop-up bei Fehlentscheidungen (UC-04 / FA4).
- * Zeigt dem Kind oder Jugendlichen in einfacher Sprache, warum die gewaehlte
- * Antwort gefaehrlich oder unpassend war.
- */
 public class FeedbackDialog extends JDialog {
 
-    /**
-     * Erstellt und konfiguriert das modale Feedback-Fenster.
-     *
-     * @param parentComponent Uebergeordnete Swing-Komponente zur Zentrierung
-     * @param explanation     Kindgerechter Erklaerungstext aus der Logikschicht
-     */
     public FeedbackDialog(Component parentComponent, String explanation) {
-        super(resolveOwner(parentComponent), "Achtung! Security-Tipp", ModalityType.APPLICATION_MODAL);
+        super(resolveOwner(parentComponent), "Achtung! Sicherheits-Tipp", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
 
@@ -52,9 +42,18 @@ public class FeedbackDialog extends JDialog {
         explanationArea.setWrapStyleWord(true);
         explanationArea.setEditable(false);
         explanationArea.setFocusable(false);
-        explanationArea.setPreferredSize(new Dimension(420, 110));
+        explanationArea.setCaretPosition(0);
 
-        JButton btnContinue = new JButton("Verstanden & Weiter");
+        JScrollPane scrollPane = new JScrollPane(
+                explanationArea,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+        scrollPane.setBorder(null);
+        scrollPane.setPreferredSize(new Dimension(440, 120));
+        scrollPane.getViewport().setBackground(new Color(255, 248, 225));
+
+        JButton btnContinue = new JButton("Verstanden & weiter");
         btnContinue.setFont(new Font("SansSerif", Font.BOLD, 16));
         btnContinue.setBackground(new Color(31, 78, 121));
         btnContinue.setForeground(Color.WHITE);
@@ -67,12 +66,13 @@ public class FeedbackDialog extends JDialog {
         buttonPanel.add(btnContinue);
 
         root.add(titleLabel, BorderLayout.NORTH);
-        root.add(explanationArea, BorderLayout.CENTER);
+        root.add(scrollPane, BorderLayout.CENTER);
         root.add(buttonPanel, BorderLayout.SOUTH);
 
         setContentPane(root);
         pack();
         setLocationRelativeTo(parentComponent);
+        SwingUtilities.invokeLater(() -> scrollPane.getVerticalScrollBar().setValue(0));
     }
 
     private static Window resolveOwner(Component component) {

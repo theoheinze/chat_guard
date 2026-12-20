@@ -13,19 +13,12 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
-/**
- * Game-Over-Ansicht bei Erreichen von 0 % Sicherheitsbarometer (FA5 / UC-05).
- * Zeigt den bis dahin erreichten Punktestand und bietet Neustart sowie Rueckkehr ins Hauptmenue.
- */
 public class GameOverPanel extends JPanel {
 
     private final JLabel lblScore;
     private final JButton btnRetry;
     private final JButton btnMainMenu;
 
-    /**
-     * Erstellt den Game-Over-Bildschirm.
-     */
     public GameOverPanel() {
         setLayout(new BorderLayout());
         setBackground(new Color(225, 228, 232));
@@ -72,7 +65,7 @@ public class GameOverPanel extends JPanel {
         gbc.gridy = 3;
         card.add(btnRetry, gbc);
 
-        btnMainMenu = new JButton("Zurueck zum Hauptmenue");
+        btnMainMenu = new JButton("Zurück zum Hauptmenü");
         btnMainMenu.setFont(new Font("SansSerif", Font.BOLD, 15));
         btnMainMenu.setBackground(new Color(31, 78, 121));
         btnMainMenu.setForeground(Color.WHITE);
@@ -85,11 +78,6 @@ public class GameOverPanel extends JPanel {
         add(centerWrapper, BorderLayout.CENTER);
     }
 
-    /**
-     * Aktualisiert die Anzeige des erreichten Punktestands.
-     *
-     * @param score Erreichte Punkte bis zum Spielende
-     */
     public void setScore(int score) {
         lblScore.setText("Erreichte Punkte: " + score);
     }

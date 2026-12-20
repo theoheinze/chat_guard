@@ -7,16 +7,12 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 /**
- * Eigenstaendiges Test- und Startfenster ({@link JFrame}) fuer die lokale
- * Entwicklung und Ausfuehrung von Chat-Guard.
+ * Eigenständiges Startfenster für die lokale Ausführung von Chat-Guard.
  */
 public class ChatGuardWindow extends JFrame {
 
     private final ChatGuardMainPanel mainPanel;
 
-    /**
-     * Erstellt das Hauptfenster und bindet das {@link ChatGuardMainPanel} ein.
-     */
     public ChatGuardWindow() {
         super("Chat-Guard (darkIT)");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -37,11 +33,6 @@ public class ChatGuardWindow extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    /**
-     * Einstiegspunkt zum direkten Starten von Chat-Guard.
-     *
-     * @param args Kommandozeilenargumente (nicht verwendet)
-     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             ChatGuardWindow window = new ChatGuardWindow();
