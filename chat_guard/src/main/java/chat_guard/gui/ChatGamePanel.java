@@ -5,6 +5,7 @@ import chat_guard.logic.ChatGameEngine;
 import chat_guard.logic.ChatGameEventListener;
 import chat_guard.logic.ChatMessage;
 import chat_guard.logic.ChatRoom;
+import chat_guard.logic.EvaluationResult;
 import chat_guard.logic.LevelResult;
 import chat_guard.logic.ResponseType;
 
@@ -531,11 +532,11 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         }
 
         ChatMessage message = target.getMessage();
-        boolean wasCorrect = engine.isCorrectResponse(message, responseType);
+        EvaluationResult evalResult = engine.evaluateResponse(message, responseType);
 
         openBubbles.remove(target);
-        if (wasCorrect) {
-            target.markResolved(formatSuccessReply(message, responseType), true);
+        if (evalResult.isCorrect()) {
+            target.markResolved(ChatGameEngine.formatSuccessReply(message, responseType, evalResult), true);
             soundPlayer.play(SoundEffect.CORRECT_REPLY);
         } else {
             target.markResolved("Falsch reagiert (" + responseType.getLabel() + ")", false);
@@ -549,15 +550,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         updateRoomButtonBadges();
 
         engine.processUserAction(message.getId(), responseType);
-    }
-
-    private String formatSuccessReply(ChatMessage message, ResponseType responseType) {
-        String prepared = message.getPreparedReply();
-        return switch (responseType) {
-            case NETT_ANTWORTEN, AUFHOEREN -> "Du: " + prepared;
-            case BLOCKIEREN -> "Blockiert: " + prepared;
-            case MELDEN -> "Gemeldet: " + prepared;
-        };
     }
 
     private void handleSheriffClick() {

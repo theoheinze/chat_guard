@@ -40,13 +40,16 @@ public class RulesDialog extends JDialog {
                 2. Aufhören!:
                    Wenn jemand in der Gruppe unhöflich wird, gemeine Sprüche macht oder jemanden ausgrenzt.
                 3. Blockieren:
-                   Bei Spam, Kettenbriefen, Phishing- oder Gewinnspiel-Links, Passwort-Abfragen, verdächtigen Dateien oder fremden Kontaktversuchen ohne akute schwere Gefahr.
+                   Bei nervigen oder unerwünschten Nachrichten, die nur dich selbst betreffen und andere nicht gefährden – z. B. aufdringliche Einzel-Kontaktversuche, persönliches Generve, unerwünschte Fremde oder lästige Bettel- und Ketten-Anfragen an dich.
                 4. Melden:
-                   Bei schweren Verstößen, bei denen Hilfe von Erwachsenen nötig ist – z. B. Erpressung, Drohungen, Verbreiten peinlicher oder intimer Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
+                   Bei allem, was auch andere gefährdet oder schwerwiegend ist – z. B. Phishing-Links, Betrugs- und Abzock-Seiten, Gewinnspiel-Fallen in Gruppenchats, Erpressung, Drohungen, Verbreiten peinlicher oder intimer Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
 
-                Zeitlimit pro Nachricht:
-                - Jede offene Nachricht hat ein Zeitlimit (Level 1: 15 Sekunden, Level 2: 10 Sekunden, Level 3: 8 Sekunden).
-                - Läuft die Zeit ab, gilt die Nachricht als verpasst und die Chat-Sicherheit sinkt stark.
+                Tipp zu Grenzfällen:
+                - Bei einzelnen Grenzfällen zwischen Blockieren und Melden zählen beide Reaktionen als richtig.
+
+                Zeitbalken pro Nachricht:
+                - Jede offene Nachricht hat einen farbigen Ablaufbalken.
+                - Läuft der Balken ab, gilt die Nachricht als verpasst und die Chat-Sicherheit sinkt stark.
                 - In der Pause und bei geöffneten Hinweisen laufen keine Timer weiter.
 
                 Wann ist ein Level bestanden?

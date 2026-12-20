@@ -30,7 +30,7 @@ public class FeedbackDialog extends JDialog {
                 BorderFactory.createEmptyBorder(18, 20, 18, 20)
         ));
 
-        JLabel titleLabel = new JLabel("Das war leider nicht sicher!");
+        JLabel titleLabel = new JLabel("Das war leider nicht die richtige Reaktion!");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
         titleLabel.setForeground(new Color(183, 65, 14));
 
@@ -50,8 +50,23 @@ public class FeedbackDialog extends JDialog {
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
         );
         scrollPane.setBorder(null);
-        scrollPane.setPreferredSize(new Dimension(440, 120));
+        scrollPane.setPreferredSize(new Dimension(470, 115));
         scrollPane.getViewport().setBackground(new Color(255, 248, 225));
+
+        JLabel ruleHint = new JLabel("<html><div style='width:450px;'>"
+                + "<b>Merke:</b> <b>Melden</b> schützt auch andere (z. B. Phishing-Links, Betrug, Drohungen, Fotos). "
+                + "<b>Blockieren</b> stoppt Störer, die nur dich selbst nerven.</div></html>");
+        ruleHint.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        ruleHint.setForeground(new Color(95, 70, 20));
+        ruleHint.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(235, 205, 140)),
+                BorderFactory.createEmptyBorder(8, 0, 2, 0)
+        ));
+
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 8));
+        centerPanel.setOpaque(false);
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+        centerPanel.add(ruleHint, BorderLayout.SOUTH);
 
         JButton btnContinue = new JButton("Verstanden & weiter");
         btnContinue.setFont(new Font("SansSerif", Font.BOLD, 16));
@@ -66,7 +81,7 @@ public class FeedbackDialog extends JDialog {
         buttonPanel.add(btnContinue);
 
         root.add(titleLabel, BorderLayout.NORTH);
-        root.add(scrollPane, BorderLayout.CENTER);
+        root.add(centerPanel, BorderLayout.CENTER);
         root.add(buttonPanel, BorderLayout.SOUTH);
 
         setContentPane(root);

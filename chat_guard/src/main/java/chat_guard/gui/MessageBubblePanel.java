@@ -20,7 +20,7 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseListener;
 
 /**
- * Sprechblase für eine Chat-Nachricht inkl. Restzeit-Anzeige für offene Nachrichten.
+ * Sprechblase für eine Chat-Nachricht mit farbigem Ablaufbalken für offene Nachrichten.
  */
 public class MessageBubblePanel extends JPanel {
 
@@ -32,7 +32,6 @@ public class MessageBubblePanel extends JPanel {
     private static final Color COLOR_FAILED_BG = new Color(252, 228, 228);
 
     private final ChatMessage message;
-    private final JLabel timerLabel;
     private final JTextArea textArea;
     private final JTextArea statusArea;
     private final JProgressBar timerBar;
@@ -60,12 +59,7 @@ public class MessageBubblePanel extends JPanel {
         senderLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
         senderLabel.setForeground(new Color(31, 78, 121));
 
-        this.timerLabel = new JLabel();
-        this.timerLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
-        this.timerLabel.setForeground(new Color(90, 100, 110));
-
         headerPanel.add(senderLabel, BorderLayout.WEST);
-        headerPanel.add(timerLabel, BorderLayout.EAST);
 
         this.textArea = new JTextArea(message.getText());
         this.textArea.setFont(new Font("SansSerif", Font.PLAIN, 15));
@@ -147,10 +141,6 @@ public class MessageBubblePanel extends JPanel {
         }
 
         int clampedRemaining = Math.max(0, Math.min(remainingMs, totalMs));
-        int secondsLeft = (int) Math.ceil(clampedRemaining / 1000.0);
-        timerLabel.setText(secondsLeft + " s");
-        timerLabel.setVisible(true);
-
         timerBar.setMaximum(totalMs);
         timerBar.setValue(clampedRemaining);
         timerBar.setVisible(true);
@@ -158,13 +148,10 @@ public class MessageBubblePanel extends JPanel {
         double ratio = (double) clampedRemaining / totalMs;
         if (ratio > 0.5) {
             timerBar.setForeground(new Color(46, 160, 67));
-            timerLabel.setForeground(new Color(90, 100, 110));
         } else if (ratio > 0.25) {
             timerBar.setForeground(new Color(230, 126, 34));
-            timerLabel.setForeground(new Color(183, 95, 10));
         } else {
             timerBar.setForeground(new Color(211, 47, 47));
-            timerLabel.setForeground(new Color(183, 28, 28));
         }
     }
 
@@ -185,7 +172,6 @@ public class MessageBubblePanel extends JPanel {
     }
 
     private void hideTimer() {
-        timerLabel.setVisible(false);
         timerBar.setVisible(false);
     }
 

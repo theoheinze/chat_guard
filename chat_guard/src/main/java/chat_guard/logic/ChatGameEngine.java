@@ -139,8 +139,29 @@ public class ChatGameEngine {
         }
     }
 
+    public EvaluationResult evaluateResponse(ChatMessage message, ResponseType response) {
+        return evaluator.evaluateResponse(message, response, level);
+    }
+
     public boolean isCorrectResponse(ChatMessage message, ResponseType response) {
-        return evaluator.evaluateResponse(message, response, level).isCorrect();
+        return evaluateResponse(message, response).isCorrect();
+    }
+
+    public static String formatSuccessReply(ChatMessage message,
+                                            ResponseType responseType,
+                                            EvaluationResult evaluationResult) {
+        String prepared = message.getPreparedReplyFor(responseType);
+        String base = switch (responseType) {
+            case NETT_ANTWORTEN, AUFHOEREN -> "Du: " + prepared;
+            case BLOCKIEREN -> "Blockiert: " + prepared;
+            case MELDEN -> "Gemeldet: " + prepared;
+        };
+        if (evaluationResult != null
+                && evaluationResult.isSecondaryAccepted()
+                && !evaluationResult.getHint().isBlank()) {
+            return base + " (" + evaluationResult.getHint() + ")";
+        }
+        return base;
     }
 
     public void processUserAction(String messageId, ResponseType response) {
@@ -247,16 +268,22 @@ public class ChatGameEngine {
 
     public int getRecommendedTimerDelayMs() {
         int baseDelay = switch (level) {
-            case 1 -> 4200;
-            case 2 -> 3000;
-            default -> 2300;
+            case 1 -> 4500;
+            case 2 -> 3900;
+            default -> 3400;
         };
         int minDelay = switch (level) {
-            case 1 -> 2000;
-            case 2 -> 1500;
-            default -> 1200;
+            case 1 -> 3000;
+            case 2 -> 2500;
+            default -> 2100;
         };
-        int speedUp = Math.min(1200, (score / 300) * 180);
+        int stepPer300Points = switch (level) {
+            case 1 -> 200;
+            case 2 -> 180;
+            default -> 140;
+        };
+        int maxSpeedUp = baseDelay - minDelay;
+        int speedUp = Math.min(maxSpeedUp, (score / 300) * stepPer300Points);
         return Math.max(minDelay, baseDelay - speedUp);
     }
 

@@ -37,14 +37,27 @@ public class SecurityEvaluator {
             throw new IllegalArgumentException("Nachricht und Antwort dürfen nicht null sein.");
         }
 
-        // Strikte Prüfung ohne Überschneidung zwischen Blockieren und Melden
-        boolean isCorrect = (message.getCorrectResponse() == chosenResponse);
+        if (message.getCorrectResponse() == chosenResponse) {
+            return new EvaluationResult(true, false, POINTS_CORRECT, getBarometerGainForLevel(level), "", "");
+        }
 
-        if (isCorrect) {
-            return new EvaluationResult(true, POINTS_CORRECT, getBarometerGainForLevel(level), "");
+        // Grenzfälle erlauben eine hinterlegte zweite Option mit freundlichem Hinweis
+        if (message.getSecondaryResponse() != null && message.getSecondaryResponse() == chosenResponse) {
+            String hint = buildSecondaryHint(message.getCorrectResponse(), chosenResponse);
+            return new EvaluationResult(true, true, POINTS_CORRECT, getBarometerGainForLevel(level), "", hint);
         }
 
         int penalty = -getBarometerPenaltyForLevel(level);
-        return new EvaluationResult(false, 0, penalty, message.getExplanation());
+        return new EvaluationResult(false, false, 0, penalty, message.getExplanation(), "");
+    }
+
+    private String buildSecondaryHint(ResponseType primaryResponse, ResponseType chosenResponse) {
+        if (primaryResponse == ResponseType.MELDEN && chosenResponse == ResponseType.BLOCKIEREN) {
+            return "Hinweis: Das hättest du auch melden können.";
+        }
+        if (primaryResponse == ResponseType.BLOCKIEREN && chosenResponse == ResponseType.MELDEN) {
+            return "Hinweis: Hier hätte auch Blockieren gereicht.";
+        }
+        return "Hinweis: Auch \"" + primaryResponse.getLabel() + "\" wäre hier passend gewesen.";
     }
 }

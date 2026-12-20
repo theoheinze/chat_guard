@@ -57,24 +57,24 @@ public class LevelSelectPanel extends JPanel {
         cardsPanel.add(createLevelCard(
                 1,
                 "Level 1: Klassenchat",
-                "1 Chat-Kanal · 8 Nachrichten",
-                "Einstieg mit Cybermobbing, Spam und freundlichen Nachrichten (15 s Zeitlimit).",
+                "Kanal: Klassenchat",
+                "Dein Einstieg als Chat-Moderator: Halte den Klassenchat freundlich und stoppe erste Störer und Fallen.",
                 new Color(46, 160, 67),
                 onSelectLevel
         ));
         cardsPanel.add(createLevelCard(
                 2,
                 "Level 2: Gamer-Klub",
-                "2 Chat-Kanäle · 9 Nachrichten",
-                "Phishing, Datenklau und verdächtige Kontakte auf zwei Kanälen (10 s Zeitlimit).",
+                "Kanäle: Gamer-Klub · Handels-Chat",
+                "In der Gaming-Community warten fiese Tricks, falsche Angebote und aufdringliche Fremde auf zwei Kanälen.",
                 new Color(230, 126, 34),
                 onSelectLevel
         ));
         cardsPanel.add(createLevelCard(
                 3,
                 "Level 3: Multi-Chat",
-                "3 Chat-Kanäle · 10 Nachrichten",
-                "Hohes Tempo mit Spam-Kettenbriefen, Betrug und schweren Verstößen (8 s Zeitlimit).",
+                "Kanäle: Klassen-Gruppe · Tausch-Börse · Pausen-Chat",
+                "Drei Gruppenchats laufen gleichzeitig: Behalte den Überblick und schütze deine Gruppe vor Gefahren.",
                 new Color(192, 57, 43),
                 onSelectLevel
         ));
