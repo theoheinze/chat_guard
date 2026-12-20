@@ -553,37 +553,25 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     }
 
     private void handleSheriffClick() {
-        if (!engine.isRunning() || engine.isPaused() || !engine.isSheriffUnlocked() || engine.isSheriffUsed()) {
+        if (!engine.isRunning() || engine.isPaused() || !engine.isSheriffUnlocked()) {
             return;
         }
         soundPlayer.play(SoundEffect.SHERIFF_FANFARE);
         sheriffOverlay.triggerEffect();
 
-        List<MessageBubblePanel> toRemove = new ArrayList<>();
-        for (MessageBubblePanel bubble : openBubbles) {
-            if (bubble.getMessage().isPhishingOrMobbing()) {
-                bubble.markResolved("Vom Internet-Sheriff gestoppt!", true);
-                toRemove.add(bubble);
-            }
-        }
-        openBubbles.removeAll(toRemove);
-        if (toRemove.contains(selectedBubble)) {
-            selectedBubble = null;
-            selectNextOpenBubbleInCurrentRoom();
-        }
+        engine.triggerSheriff();
 
         MessageBubblePanel sheriffMsg = new MessageBubblePanel(
                 "Internet-Sheriff",
-                "Rettungsanker aktiviert! Alle akuten Gefahren wurden gestoppt und das Barometer stabilisiert."
+                "Rettungsanker aktiviert! Alle offenen Nachrichten wurden sicher moderiert und die Chat-Sicherheit auf 50 % zurückgesetzt."
         );
         List<MessageBubblePanel> currentList = roomBubbles.get(currentRoomId);
         if (currentList != null) {
             currentList.add(sheriffMsg);
-            renderCurrentRoomMessages();
         }
-
+        selectNextOpenBubbleInCurrentRoom();
+        renderCurrentRoomMessages();
         updateRoomButtonBadges();
-        engine.triggerSheriff();
     }
 
     private MessageBubblePanel resolveTargetBubble() {
@@ -776,6 +764,21 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
                 selectedBubble = null;
             }
             selectNextOpenBubbleInCurrentRoom();
+            updateRoomButtonBadges();
+        }
+    }
+
+    @Override
+    public void onMessageResolvedBySheriff(ChatMessage message) {
+        MessageBubblePanel bubble = bubbleByMessageId.get(message.getId());
+        if (bubble != null) {
+            openBubbles.remove(bubble);
+            String resolvedText = ChatGameEngine.formatSuccessReply(message, message.getCorrectResponse(), null);
+            bubble.markResolved(resolvedText, true);
+
+            if (selectedBubble == bubble) {
+                selectedBubble = null;
+            }
             updateRoomButtonBadges();
         }
     }

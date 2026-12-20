@@ -117,7 +117,7 @@ public class SheriffOverlayPanel extends JPanel {
 
         g2.setFont(new Font("SansSerif", Font.PLAIN, 15));
         g2.setColor(Color.WHITE);
-        String subtitle = "Alle offenen Gefahren werden sofort gestoppt.";
+        String subtitle = "Alle offenen Nachrichten werden sofort sicher moderiert.";
         FontMetrics fmSub = g2.getFontMetrics();
         g2.drawString(subtitle, (w - fmSub.stringWidth(subtitle)) / 2, cardY + 208);
 

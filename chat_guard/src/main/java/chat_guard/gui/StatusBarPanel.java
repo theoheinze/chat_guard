@@ -48,11 +48,11 @@ public class StatusBarPanel extends JPanel {
         lblBarTitle.setForeground(Color.WHITE);
 
         barBarometer = new JProgressBar(0, 100);
-        barBarometer.setValue(50);
+        barBarometer.setValue(70);
         barBarometer.setStringPainted(true);
         barBarometer.setPreferredSize(new Dimension(220, 26));
         barBarometer.setFont(new Font("SansSerif", Font.BOLD, 13));
-        barBarometer.setForeground(new Color(230, 126, 34));
+        barBarometer.setForeground(new Color(46, 160, 67));
 
         lblScore = new JLabel("Punkte: 0");
         lblScore.setFont(new Font("SansSerif", Font.BOLD, 16));
@@ -107,12 +107,7 @@ public class StatusBarPanel extends JPanel {
     }
 
     public void setSheriffStatus(boolean unlocked, boolean used) {
-        if (used) {
-            btnSheriff.setEnabled(false);
-            btnSheriff.setText("Sheriff genutzt");
-            btnSheriff.setBackground(new Color(180, 180, 180));
-            btnSheriff.setForeground(Color.DARK_GRAY);
-        } else if (unlocked) {
+        if (unlocked) {
             btnSheriff.setEnabled(true);
             btnSheriff.setText("Internet-Sheriff");
             btnSheriff.setBackground(new Color(243, 156, 18));

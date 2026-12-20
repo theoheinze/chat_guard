@@ -45,7 +45,7 @@ public class RulesDialog extends JDialog {
                    Bei allem, was auch andere gefährdet oder schwerwiegend ist – z. B. Phishing-Links, Betrugs- und Abzock-Seiten, Gewinnspiel-Fallen in Gruppenchats, Erpressung, Drohungen, Verbreiten peinlicher oder intimer Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
 
                 Tipp zu Grenzfällen:
-                - Bei einzelnen Grenzfällen zwischen Blockieren und Melden zählen beide Reaktionen als richtig.
+                - Bei einzelnen Grenzfällen können mehrere Reaktionen als richtig zählen – manchmal bekommst du dazu einen kurzen Hinweis.
 
                 Zeitbalken pro Nachricht:
                 - Jede offene Nachricht hat einen farbigen Ablaufbalken.
@@ -59,8 +59,9 @@ public class RulesDialog extends JDialog {
                 - Dein Gesamt-Highscore ist die Summe deiner Bestpunktzahlen aus allen drei Leveln.
 
                 Rettungsanker "Internet-Sheriff":
-                - Erreichst du einmalig 100 % Chat-Sicherheit, wird der Button "Internet-Sheriff" oben rechts aktiv.
-                - Ein Klick darauf stoppt sofort alle aktuell offenen Gefahren im Level.
+                - Erreichst du 100 % Chat-Sicherheit, wird der Button "Internet-Sheriff" oben rechts aktiv.
+                - Ein Klick darauf moderiert sofort alle aktuell offenen Nachrichten in allen Kanälen sicher und gutschreibt die Punkte.
+                - Danach startet die Chat-Sicherheit wieder bei 50 %, bis du erneut 100 % erreichst.
 
                 Tipp für Level 2 und 3:
                 - Behalte links die Chat-Kanäle im Blick. Zahlen hinter dem Raumnamen zeigen offene Nachrichten an.

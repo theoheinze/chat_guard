@@ -73,7 +73,7 @@ public class LevelSelectPanel extends JPanel {
         cardsPanel.add(createLevelCard(
                 3,
                 "Level 3: Multi-Chat",
-                "Kanäle: Klassen-Gruppe · Tausch-Börse · Pausen-Chat",
+                "Kanäle: Klassen-Gruppe · Tausch-Börse · Zocker-Chat",
                 "Drei Gruppenchats laufen gleichzeitig: Behalte den Überblick und schütze deine Gruppe vor Gefahren.",
                 new Color(192, 57, 43),
                 onSelectLevel

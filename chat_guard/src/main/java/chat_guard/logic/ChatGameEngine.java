@@ -10,8 +10,8 @@ import java.util.Map;
  */
 public class ChatGameEngine {
 
-    public static final int INITIAL_BAROMETER = 50;
-    public static final int SHERIFF_BOOST = 40;
+    public static final int INITIAL_BAROMETER = 70;
+    public static final int SHERIFF_RESET_BAROMETER = 50;
 
     public static final int MIN_PASS_BAROMETER = 50;
     public static final double MIN_PASS_ACCURACY = 0.75;
@@ -156,9 +156,7 @@ public class ChatGameEngine {
             case BLOCKIEREN -> "Blockiert: " + prepared;
             case MELDEN -> "Gemeldet: " + prepared;
         };
-        if (evaluationResult != null
-                && evaluationResult.isSecondaryAccepted()
-                && !evaluationResult.getHint().isBlank()) {
+        if (evaluationResult != null && !evaluationResult.getHint().isBlank()) {
             return base + " (" + evaluationResult.getHint() + ")";
         }
         return base;
@@ -183,7 +181,7 @@ public class ChatGameEngine {
             score += result.getScoreDelta();
             barometerValue = Math.min(100, barometerValue + result.getBarometerDelta());
 
-            if (barometerValue == 100 && !sheriffUnlocked && !sheriffUsed) {
+            if (barometerValue == 100 && !sheriffUnlocked) {
                 sheriffUnlocked = true;
                 notifySheriffStatusChanged();
             }
@@ -224,26 +222,27 @@ public class ChatGameEngine {
     }
 
     public void triggerSheriff() {
-        if (!running || paused || !sheriffUnlocked || sheriffUsed) {
+        if (!running || paused || !sheriffUnlocked) {
             return;
         }
 
+        sheriffUnlocked = false;
         sheriffUsed = true;
 
-        List<String> clearedIds = new ArrayList<>();
-        for (Map.Entry<String, ChatMessage> entry : pendingMessages.entrySet()) {
-            if (entry.getValue().isPhishingOrMobbing()) {
-                clearedIds.add(entry.getKey());
-            }
-        }
-        for (String id : clearedIds) {
-            pendingMessages.remove(id);
-            remainingTimeMs.remove(id);
-            totalTimeMs.remove(id);
+        // Alle aktuell offenen Nachrichten über sämtliche Kanäle korrekt auflösen
+        List<ChatMessage> clearedMessages = new ArrayList<>(pendingMessages.values());
+        pendingMessages.clear();
+        remainingTimeMs.clear();
+        totalTimeMs.clear();
+
+        for (ChatMessage msg : clearedMessages) {
             correctMessagesCount++;
+            score += SecurityEvaluator.POINTS_CORRECT;
+            notifyMessageResolvedBySheriff(msg);
         }
 
-        barometerValue = Math.min(100, barometerValue + SHERIFF_BOOST);
+        // Nach dem Einsatz startet die Chat-Sicherheit wieder bei 50 %
+        barometerValue = SHERIFF_RESET_BAROMETER;
 
         notifySheriffStatusChanged();
         notifyScoreUpdated();
@@ -268,19 +267,19 @@ public class ChatGameEngine {
 
     public int getRecommendedTimerDelayMs() {
         int baseDelay = switch (level) {
-            case 1 -> 4500;
-            case 2 -> 3900;
-            default -> 3400;
+            case 1 -> 5600;
+            case 2 -> 4600;
+            default -> 3900;
         };
         int minDelay = switch (level) {
-            case 1 -> 3000;
-            case 2 -> 2500;
-            default -> 2100;
+            case 1 -> 4000;
+            case 2 -> 3100;
+            default -> 2600;
         };
         int stepPer300Points = switch (level) {
             case 1 -> 200;
             case 2 -> 180;
-            default -> 140;
+            default -> 150;
         };
         int maxSpeedUp = baseDelay - minDelay;
         int speedUp = Math.min(maxSpeedUp, (score / 300) * stepPer300Points);
@@ -458,6 +457,12 @@ public class ChatGameEngine {
     private void notifyMessageExpired(ChatMessage message) {
         for (ChatGameEventListener listener : new ArrayList<>(listeners)) {
             listener.onMessageExpired(message);
+        }
+    }
+
+    private void notifyMessageResolvedBySheriff(ChatMessage message) {
+        for (ChatGameEventListener listener : new ArrayList<>(listeners)) {
+            listener.onMessageResolvedBySheriff(message);
         }
     }
 

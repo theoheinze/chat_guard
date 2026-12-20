@@ -13,6 +13,9 @@ public interface ChatGameEventListener {
     default void onMessageExpired(ChatMessage message) {
     }
 
+    default void onMessageResolvedBySheriff(ChatMessage message) {
+    }
+
     void onScoreUpdated(int score, int barometerValue);
 
     void onFeedbackTriggered(String explanation);
