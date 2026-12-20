@@ -19,6 +19,9 @@ public interface ChatGameEventListener {
 
     void onSheriffStatusChanged(boolean unlocked, boolean used);
 
+    default void onLevelCompleted(LevelResult result) {
+    }
+
     void onGameOver(int finalScore);
 
     void onVictory(int finalScore, boolean isNewHighscore);

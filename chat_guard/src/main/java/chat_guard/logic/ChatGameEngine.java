@@ -10,17 +10,27 @@ import java.util.Map;
  */
 public class ChatGameEngine {
 
-    private static final int INITIAL_BAROMETER = 50;
-    private static final int SHERIFF_BOOST = 40;
-    private static final int TIMEOUT_PENALTY = 15;
+    public static final int INITIAL_BAROMETER = 50;
+    public static final int SHERIFF_BOOST = 40;
+
+    public static final int MIN_PASS_BAROMETER = 50;
+    public static final double MIN_PASS_ACCURACY = 0.75;
+
+    public static final int TWO_STARS_MIN_BAROMETER = 70;
+    public static final double TWO_STARS_MIN_ACCURACY = 0.85;
+    public static final int THREE_STARS_MIN_BAROMETER = 85;
+    public static final int THREE_STARS_MAX_ERRORS = 1;
 
     private int score;
     private int barometerValue;
     private int level;
+    private int totalMessagesInLevel;
+    private int correctMessagesCount;
     private boolean running;
     private boolean paused;
     private boolean sheriffUnlocked;
     private boolean sheriffUsed;
+    private LevelResult lastLevelResult;
 
     private List<ChatRoom> activeRooms;
     private int currentRoomPointer;
@@ -64,16 +74,21 @@ public class ChatGameEngine {
         this.level = Math.max(1, Math.min(3, level));
         this.score = 0;
         this.barometerValue = INITIAL_BAROMETER;
+        this.correctMessagesCount = 0;
         this.running = true;
         this.paused = false;
         this.sheriffUnlocked = false;
         this.sheriffUsed = false;
+        this.lastLevelResult = null;
         this.currentRoomPointer = 0;
         this.pendingMessages.clear();
         this.remainingTimeMs.clear();
         this.totalTimeMs.clear();
 
         this.activeRooms = scenarioLoader.loadScenariosForLevel(this.level);
+        this.totalMessagesInLevel = activeRooms.stream()
+                .mapToInt(room -> room.getAllMessages().size())
+                .sum();
 
         notifyScoreUpdated();
         notifySheriffStatusChanged();
@@ -95,14 +110,10 @@ public class ChatGameEngine {
             notifyMessageReceived(nextMsg);
             notifyMessageTimerUpdated(nextMsg.getId(), limitMs, limitMs);
         } else if (pendingMessages.isEmpty()) {
-            finishLevelWithVictory();
+            evaluateLevelEnd();
         }
     }
 
-    /**
-     * Zählt die offenen Nachrichten-Timer herunter. Bei Pause oder gestopptem Spiel
-     * passiert nichts, sodass Dialoge und Pausen keine Zeit kosten.
-     */
     public void advanceTimers(int elapsedMs) {
         if (!running || paused || elapsedMs <= 0) {
             return;
@@ -129,7 +140,7 @@ public class ChatGameEngine {
     }
 
     public boolean isCorrectResponse(ChatMessage message, ResponseType response) {
-        return evaluator.evaluateResponse(message, response).isCorrect();
+        return evaluator.evaluateResponse(message, response, level).isCorrect();
     }
 
     public void processUserAction(String messageId, ResponseType response) {
@@ -144,9 +155,10 @@ public class ChatGameEngine {
             return;
         }
 
-        EvaluationResult result = evaluator.evaluateResponse(msg, response);
+        EvaluationResult result = evaluator.evaluateResponse(msg, response, level);
 
         if (result.isCorrect()) {
+            correctMessagesCount++;
             score += result.getScoreDelta();
             barometerValue = Math.min(100, barometerValue + result.getBarometerDelta());
 
@@ -156,13 +168,13 @@ public class ChatGameEngine {
             }
 
             notifyScoreUpdated();
-            checkVictoryCondition();
+            checkLevelCompletion();
         } else {
             barometerValue = Math.max(0, barometerValue + result.getBarometerDelta());
             notifyScoreUpdated();
 
             if (barometerValue <= 0) {
-                triggerGameOver();
+                triggerGameOver("Das Sicherheitsbarometer ist auf 0 % gefallen.");
             } else {
                 paused = true;
                 notifyFeedbackTriggered(result.getExplanation());
@@ -178,19 +190,20 @@ public class ChatGameEngine {
         remainingTimeMs.remove(messageId);
         totalTimeMs.remove(messageId);
         if (expired != null) {
-            barometerValue = Math.max(0, barometerValue - TIMEOUT_PENALTY);
+            int penalty = SecurityEvaluator.getBarometerPenaltyForLevel(level);
+            barometerValue = Math.max(0, barometerValue - penalty);
             notifyMessageExpired(expired);
             notifyScoreUpdated();
             if (barometerValue <= 0) {
-                triggerGameOver();
+                triggerGameOver("Das Sicherheitsbarometer ist auf 0 % gefallen.");
             } else {
-                checkVictoryCondition();
+                checkLevelCompletion();
             }
         }
     }
 
     public void triggerSheriff() {
-        if (!running || !sheriffUnlocked || sheriffUsed) {
+        if (!running || paused || !sheriffUnlocked || sheriffUsed) {
             return;
         }
 
@@ -206,13 +219,14 @@ public class ChatGameEngine {
             pendingMessages.remove(id);
             remainingTimeMs.remove(id);
             totalTimeMs.remove(id);
+            correctMessagesCount++;
         }
 
         barometerValue = Math.min(100, barometerValue + SHERIFF_BOOST);
 
         notifySheriffStatusChanged();
         notifyScoreUpdated();
-        checkVictoryCondition();
+        checkLevelCompletion();
     }
 
     public void pauseGame() {
@@ -222,7 +236,7 @@ public class ChatGameEngine {
     public void resumeGame() {
         if (running) {
             this.paused = false;
-            checkVictoryCondition();
+            checkLevelCompletion();
         }
     }
 
@@ -233,12 +247,17 @@ public class ChatGameEngine {
 
     public int getRecommendedTimerDelayMs() {
         int baseDelay = switch (level) {
-            case 1 -> 4500;
-            case 2 -> 3500;
-            default -> 2800;
+            case 1 -> 4200;
+            case 2 -> 3000;
+            default -> 2300;
         };
-        int speedUp = Math.min(1500, (score / 300) * 200);
-        return Math.max(1200, baseDelay - speedUp);
+        int minDelay = switch (level) {
+            case 1 -> 2000;
+            case 2 -> 1500;
+            default -> 1200;
+        };
+        int speedUp = Math.min(1200, (score / 300) * 180);
+        return Math.max(minDelay, baseDelay - speedUp);
     }
 
     public int getMessageTimeLimitMs(int targetLevel) {
@@ -249,12 +268,44 @@ public class ChatGameEngine {
         return remainingTimeMs.getOrDefault(messageId, 0);
     }
 
+    public static int calculateStars(boolean passed, int barometer, int correctCount, int totalCount) {
+        if (!passed) {
+            return 0;
+        }
+        int errors = Math.max(0, totalCount - correctCount);
+        double accuracy = totalCount > 0 ? (double) correctCount / totalCount : 0.0;
+
+        if (errors == 0 || (errors <= THREE_STARS_MAX_ERRORS && barometer >= THREE_STARS_MIN_BAROMETER)) {
+            return 3;
+        }
+        if (accuracy >= TWO_STARS_MIN_ACCURACY && barometer >= TWO_STARS_MIN_BAROMETER) {
+            return 2;
+        }
+        return 1;
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
     public int getScore() {
         return score;
     }
 
     public int getBarometerValue() {
         return barometerValue;
+    }
+
+    public int getCorrectMessagesCount() {
+        return correctMessagesCount;
+    }
+
+    public int getTotalMessagesInLevel() {
+        return totalMessagesInLevel;
+    }
+
+    public LevelResult getLastLevelResult() {
+        return lastLevelResult;
     }
 
     public boolean isSheriffUnlocked() {
@@ -293,25 +344,75 @@ public class ChatGameEngine {
         return null;
     }
 
-    private void checkVictoryCondition() {
+    private void checkLevelCompletion() {
         boolean anyMessagesLeftInRooms = activeRooms.stream().anyMatch(ChatRoom::hasMoreMessages);
         if (!anyMessagesLeftInRooms && pendingMessages.isEmpty() && running) {
-            finishLevelWithVictory();
+            evaluateLevelEnd();
         }
     }
 
-    private void finishLevelWithVictory() {
+    private void evaluateLevelEnd() {
         running = false;
-        boolean isNewHighscore = highscoreManager.saveHighscore(score);
-        for (ChatGameEventListener listener : new ArrayList<>(listeners)) {
-            listener.onVictory(score, isNewHighscore);
+        paused = false;
+
+        double accuracy = totalMessagesInLevel > 0
+                ? (double) correctMessagesCount / totalMessagesInLevel
+                : 0.0;
+        int accuracyPercent = (int) Math.round(accuracy * 100.0);
+
+        boolean enoughSecurity = barometerValue >= MIN_PASS_BAROMETER;
+        boolean enoughAccuracy = accuracy >= MIN_PASS_ACCURACY;
+        boolean passed = enoughSecurity && enoughAccuracy;
+
+        if (passed) {
+            int stars = calculateStars(true, barometerValue, correctMessagesCount, totalMessagesInLevel);
+            boolean isNewHighscore = highscoreManager.saveLevelResult(level, score, stars);
+            LevelResult result = new LevelResult(
+                    level, true, score, barometerValue,
+                    correctMessagesCount, totalMessagesInLevel,
+                    stars, isNewHighscore, ""
+            );
+            this.lastLevelResult = result;
+            notifyLevelCompleted(result);
+            for (ChatGameEventListener listener : new ArrayList<>(listeners)) {
+                listener.onVictory(score, isNewHighscore);
+            }
+        } else {
+            String reason;
+            if (!enoughSecurity && !enoughAccuracy) {
+                reason = "Chat-Sicherheit unter " + MIN_PASS_BAROMETER + " % (" + barometerValue
+                        + " %) und zu viele Fehler (" + accuracyPercent + " % korrekt, mindestens 75 % nötig).";
+            } else if (!enoughSecurity) {
+                reason = "Chat-Sicherheit am Level-Ende unter " + MIN_PASS_BAROMETER + " % (" + barometerValue + " %).";
+            } else {
+                reason = "Zu viele Fehler: " + accuracyPercent + " % korrekt moderiert (mindestens 75 % nötig).";
+            }
+            finishWithFailure(reason);
         }
     }
 
-    private void triggerGameOver() {
+    private void triggerGameOver(String reason) {
         running = false;
+        paused = false;
+        finishWithFailure(reason);
+    }
+
+    private void finishWithFailure(String reason) {
+        LevelResult result = new LevelResult(
+                level, false, score, barometerValue,
+                correctMessagesCount, totalMessagesInLevel,
+                0, false, reason
+        );
+        this.lastLevelResult = result;
+        notifyLevelCompleted(result);
         for (ChatGameEventListener listener : new ArrayList<>(listeners)) {
             listener.onGameOver(score);
+        }
+    }
+
+    private void notifyLevelCompleted(LevelResult result) {
+        for (ChatGameEventListener listener : new ArrayList<>(listeners)) {
+            listener.onLevelCompleted(result);
         }
     }
 

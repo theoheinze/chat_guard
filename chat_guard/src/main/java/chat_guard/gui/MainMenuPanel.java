@@ -53,7 +53,7 @@ public class MainMenuPanel extends JPanel {
                 BorderFactory.createEmptyBorder(16, 36, 16, 36)
         ));
 
-        JLabel lblRecordTitle = new JLabel("DEIN PERSÖNLICHER HIGHSCORE", SwingConstants.CENTER);
+        JLabel lblRecordTitle = new JLabel("GESAMT-HIGHSCORE (LEVEL 1–3)", SwingConstants.CENTER);
         lblRecordTitle.setFont(new Font("SansSerif", Font.BOLD, 13));
         lblRecordTitle.setForeground(new Color(100, 115, 130));
 

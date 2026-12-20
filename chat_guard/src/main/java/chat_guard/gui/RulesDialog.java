@@ -35,28 +35,32 @@ public class RulesDialog extends JDialog {
         String rulesText = """
                 Du moderierst einen Schüler-Chat. Klicke auf eine offene Nachricht und wähle per Mausklick die passende Reaktion aus:
 
-                1. Nett antworten: Für freundliche, harmlose Nachrichten von Mitschülerinnen und Mitschülern.
-                2. Aufhören!: Wenn jemand unhöflich ist, andere beleidigt oder jemanden ausgrenzt.
-                3. Blockieren: Bei fremden Kontakten, verdächtigen Dateien, Passwort-Fragen oder Anfragen nach privaten Daten.
-                4. Melden: Bei schwerem Cybermobbing, Erpressung, Betrugsversuchen oder angstmachenden Kettenbriefen.
+                1. Nett antworten:
+                   Für freundliche, harmlose Nachrichten von Mitschülerinnen und Mitschülern.
+                2. Aufhören!:
+                   Wenn jemand in der Gruppe unhöflich wird, gemeine Sprüche macht oder jemanden ausgrenzt.
+                3. Blockieren:
+                   Bei Spam, Kettenbriefen, Phishing- oder Gewinnspiel-Links, Passwort-Abfragen, verdächtigen Dateien oder fremden Kontaktversuchen ohne akute schwere Gefahr.
+                4. Melden:
+                   Bei schweren Verstößen, bei denen Hilfe von Erwachsenen nötig ist – z. B. Erpressung, Drohungen, Verbreiten peinlicher oder intimer Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
 
                 Zeitlimit pro Nachricht:
-                - Jede neue Nachricht hat ein festes Zeitlimit (Level 1: 15 Sekunden, Level 2: 12 Sekunden, Level 3: 9 Sekunden).
-                - Die verbleibende Zeit wird direkt an jeder offenen Nachricht angezeigt.
-                - Reagierst du nicht rechtzeitig, verfällt die Nachricht und das Sicherheitsbarometer sinkt.
-                - Solange das Spiel pausiert ist oder ein Hinweis-Fenster geöffnet ist, bleibt die Zeit stehen.
+                - Jede offene Nachricht hat ein Zeitlimit (Level 1: 15 Sekunden, Level 2: 10 Sekunden, Level 3: 8 Sekunden).
+                - Läuft die Zeit ab, gilt die Nachricht als verpasst und die Chat-Sicherheit sinkt stark.
+                - In der Pause und bei geöffneten Hinweisen laufen keine Timer weiter.
 
-                Sicherheitsbarometer & Wertung:
-                - Richtige Entscheidungen erhöhen das Barometer, bringen Punkte und senden automatisch eine passende Antwort.
-                - Falsche Antworten senken das Barometer und zeigen dir einen kurzen Sicherheits-Tipp.
-                - Fällt das Barometer auf 0 %, ist die Runde verloren (Game Over).
+                Wann ist ein Level bestanden?
+                - Fällt die Chat-Sicherheit zwischendurch auf 0 %, ist die Runde sofort verloren.
+                - Am Ende eines Levels brauchst du mindestens 50 % Chat-Sicherheit UND mindestens 75 % richtig moderierte Nachrichten.
+                - Sterne: 1 Stern fürs Bestehen, 2 Sterne ab 85 % korrekt und 70 % Sicherheit, 3 Sterne bei 100 % korrekt oder höchstens 1 Fehler ab 85 % Sicherheit.
+                - Dein Gesamt-Highscore ist die Summe deiner Bestpunktzahlen aus allen drei Leveln.
 
                 Rettungsanker "Internet-Sheriff":
-                - Erreichst du einmalig 100 % Chat-Sicherheit, wird der Button "Internet-Sheriff" oben rechts freigeschaltet.
-                - Du kannst ihn einmal pro Level anklicken, um alle offenen Gefahren sofort zu stoppen.
+                - Erreichst du einmalig 100 % Chat-Sicherheit, wird der Button "Internet-Sheriff" oben rechts aktiv.
+                - Ein Klick darauf stoppt sofort alle aktuell offenen Gefahren im Level.
 
                 Tipp für Level 2 und 3:
-                - Achte links auf die Chat-Kanäle. Eine Zahl neben dem Raumnamen zeigt dir an, wie viele offene Nachrichten dort warten.
+                - Behalte links die Chat-Kanäle im Blick. Zahlen hinter dem Raumnamen zeigen offene Nachrichten an.
                 """;
 
         JTextArea textArea = new JTextArea(rulesText);
@@ -75,7 +79,7 @@ public class RulesDialog extends JDialog {
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
         );
-        scrollPane.setPreferredSize(new Dimension(600, 420));
+        scrollPane.setPreferredSize(new Dimension(620, 440));
         scrollPane.setBorder(BorderFactory.createLineBorder(new Color(210, 218, 226)));
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
