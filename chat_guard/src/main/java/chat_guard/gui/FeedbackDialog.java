@@ -15,22 +15,41 @@ import java.awt.FlowLayout;
 
 public class FeedbackDialog extends JDialog {
 
-    public FeedbackDialog(Component parentComponent, String explanation) {
+    public FeedbackDialog(Component parentComponent, String explanation, String correctAnswerLabel) {
         super(parentComponent == null ? null : SwingUtilities.getWindowAncestor(parentComponent),
                 "Achtung! Sicherheits-Tipp", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
 
-        JPanel root = new JPanel(new BorderLayout(14, 14));
+        JPanel root = new JPanel(new BorderLayout(14, 12));
         root.setBackground(UiTheme.TINT_ORANGE);
         root.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UiTheme.WARNING_ORANGE, 3),
                 BorderFactory.createEmptyBorder(18, 22, 18, 22)
         ));
 
+        JPanel headerPanel = new JPanel(new BorderLayout(0, 10));
+        headerPanel.setOpaque(false);
+
         JLabel titleLabel = new JLabel("Das war leider nicht die richtige Reaktion!");
         titleLabel.setFont(UiTheme.fontBold(19f));
         titleLabel.setForeground(UiTheme.WARNING_ORANGE);
+        headerPanel.add(titleLabel, BorderLayout.NORTH);
+
+        String correctAnswerText = formatCorrectAnswerText(correctAnswerLabel);
+        if (!correctAnswerText.isEmpty()) {
+            JLabel correctAnswerBadge = new JLabel("<html><div style='width:460px;'>"
+                    + correctAnswerText + "</div></html>");
+            correctAnswerBadge.setFont(UiTheme.fontBold(15f));
+            correctAnswerBadge.setForeground(UiTheme.SUCCESS_GREEN);
+            correctAnswerBadge.setOpaque(true);
+            correctAnswerBadge.setBackground(UiTheme.TINT_GREEN);
+            correctAnswerBadge.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(UiTheme.SUCCESS_GREEN, 2),
+                    BorderFactory.createEmptyBorder(8, 12, 8, 12)
+            ));
+            headerPanel.add(correctAnswerBadge, BorderLayout.SOUTH);
+        }
 
         JTextArea explanationArea = new JTextArea(explanation);
         explanationArea.setFont(UiTheme.fontRegular(15f));
@@ -78,7 +97,7 @@ public class FeedbackDialog extends JDialog {
         buttonPanel.setOpaque(false);
         buttonPanel.add(btnContinue);
 
-        root.add(titleLabel, BorderLayout.NORTH);
+        root.add(headerPanel, BorderLayout.NORTH);
         root.add(centerPanel, BorderLayout.CENTER);
         root.add(buttonPanel, BorderLayout.SOUTH);
 
@@ -86,5 +105,12 @@ public class FeedbackDialog extends JDialog {
         pack();
         setLocationRelativeTo(parentComponent);
         SwingUtilities.invokeLater(() -> scrollPane.getVerticalScrollBar().setValue(0));
+    }
+
+    public static String formatCorrectAnswerText(String correctAnswerLabel) {
+        if (correctAnswerLabel == null || correctAnswerLabel.isBlank()) {
+            return "";
+        }
+        return "Richtige Antwort: " + correctAnswerLabel;
     }
 }

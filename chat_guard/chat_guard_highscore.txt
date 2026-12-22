@@ -1,6 +1,0 @@
-level1.score=1650
-level1.stars=3
-level2.score=2250
-level2.stars=3
-level3.score=2700
-level3.stars=1

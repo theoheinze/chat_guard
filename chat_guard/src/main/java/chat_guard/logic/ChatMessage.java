@@ -3,6 +3,7 @@ package chat_guard.logic;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ChatMessage {
 
@@ -111,6 +112,12 @@ public class ChatMessage {
 
     public boolean hasSecondaryResponse() {
         return acceptedResponses.size() > 1;
+    }
+
+    public String formatAcceptedResponses() {
+        return acceptedResponses.keySet().stream()
+                .map(ResponseType::getLabel)
+                .collect(Collectors.joining(" oder "));
     }
 
     public String getPreparedReplyFor(ResponseType chosenResponse) {

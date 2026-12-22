@@ -184,7 +184,7 @@ public class ChatGameEngine {
                 finishWithFailure("Das Sicherheitsbarometer ist auf 0 % gefallen.");
             } else {
                 paused = true;
-                notifyListeners(l -> l.onFeedbackTriggered(result.getExplanation()));
+                notifyListeners(l -> l.onFeedbackTriggered(result.getExplanation(), result.getCorrectAnswerLabel()));
             }
         }
     }

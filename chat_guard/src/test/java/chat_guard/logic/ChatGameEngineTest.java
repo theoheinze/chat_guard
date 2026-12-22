@@ -1,5 +1,6 @@
 package chat_guard.logic;
 
+import chat_guard.gui.FeedbackDialog;
 import chat_guard.gui.UiTheme;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -392,6 +393,7 @@ class ChatGameEngineTest {
     @Test
     void testWrongAnswerTriggersFeedbackPopupAndPausesGame() {
         AtomicReference<String> feedback = new AtomicReference<>();
+        AtomicReference<String> correctAnswer = new AtomicReference<>();
         AtomicReference<ChatMessage> received = new AtomicReference<>();
 
         engine.addEventListener(new ChatGameEventListener() {
@@ -401,8 +403,9 @@ class ChatGameEngineTest {
             }
 
             @Override
-            public void onFeedbackTriggered(String explanation) {
+            public void onFeedbackTriggered(String explanation, String correctAnswerLabel) {
                 feedback.set(explanation);
+                correctAnswer.set(correctAnswerLabel);
             }
         });
 
@@ -420,8 +423,43 @@ class ChatGameEngineTest {
         assertTrue(engine.isPaused());
         assertNotNull(feedback.get());
         assertFalse(feedback.get().isEmpty());
+        assertEquals(msg.formatAcceptedResponses(), correctAnswer.get());
+        assertEquals("Richtige Antwort: " + msg.getCorrectResponse().getLabel(),
+                FeedbackDialog.formatCorrectAnswerText(correctAnswer.get()));
         assertEquals(ChatGameEngine.INITIAL_BAROMETER - SecurityEvaluator.LEVEL_1_BAROMETER_PENALTY,
                 engine.getBarometerValue());
+    }
+
+    @Test
+    void testFeedbackCorrectAnswerTextForSingleAndMultipleValidResponses() {
+        SecurityEvaluator evaluator = new SecurityEvaluator();
+        ScenarioLoader loader = new ScenarioLoader();
+
+        ChatMessage mia = findMessage(loader, 1, "L1_M1");
+        EvaluationResult wrongMia = evaluator.evaluateResponse(mia, ResponseType.MELDEN, 1);
+        assertFalse(wrongMia.isCorrect());
+        assertEquals("Nett antworten", wrongMia.getCorrectAnswerLabel());
+        assertEquals("Richtige Antwort: Nett antworten",
+                FeedbackDialog.formatCorrectAnswerText(wrongMia.getCorrectAnswerLabel()));
+
+        ChatMessage max = findMessage(loader, 1, "L1_M2");
+        EvaluationResult wrongMax = evaluator.evaluateResponse(max, ResponseType.NETT_ANTWORTEN, 1);
+        assertEquals("Aufhören!", wrongMax.getCorrectAnswerLabel());
+        assertEquals("Richtige Antwort: Aufhören!",
+                FeedbackDialog.formatCorrectAnswerText(wrongMax.getCorrectAnswerLabel()));
+
+        ChatMessage darkShadow = findMessage(loader, 1, "L1_M6");
+        EvaluationResult wrongDarkShadow = evaluator.evaluateResponse(darkShadow, ResponseType.BLOCKIEREN, 1);
+        assertEquals("Melden", wrongDarkShadow.getCorrectAnswerLabel());
+        assertEquals("Richtige Antwort: Melden",
+                FeedbackDialog.formatCorrectAnswerText(wrongDarkShadow.getCorrectAnswerLabel()));
+
+        ChatMessage timmy = findMessage(loader, 1, "L1_M5");
+        EvaluationResult wrongTimmy = evaluator.evaluateResponse(timmy, ResponseType.MELDEN, 1);
+        assertFalse(wrongTimmy.isCorrect());
+        assertEquals("Aufhören! oder Blockieren", wrongTimmy.getCorrectAnswerLabel());
+        assertEquals("Richtige Antwort: Aufhören! oder Blockieren",
+                FeedbackDialog.formatCorrectAnswerText(wrongTimmy.getCorrectAnswerLabel()));
     }
 
     @Test

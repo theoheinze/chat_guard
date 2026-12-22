@@ -711,9 +711,9 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     }
 
     @Override
-    public void onFeedbackTriggered(String explanation) {
+    public void onFeedbackTriggered(String explanation, String correctAnswerLabel) {
         pauseActiveTimers();
-        new FeedbackDialog(this, explanation).setVisible(true);
+        new FeedbackDialog(this, explanation, correctAnswerLabel).setVisible(true);
 
         if (engine.isRunning() && !manuallyPaused) {
             engine.resumeGame();

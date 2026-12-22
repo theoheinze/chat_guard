@@ -17,7 +17,7 @@ public interface ChatGameEventListener {
     default void onScoreUpdated(int score, int barometerValue) {
     }
 
-    default void onFeedbackTriggered(String explanation) {
+    default void onFeedbackTriggered(String explanation, String correctAnswerLabel) {
     }
 
     default void onSheriffStatusChanged(boolean unlocked) {

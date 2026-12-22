@@ -7,17 +7,20 @@ public class EvaluationResult {
     private final int barometerDelta;
     private final String explanation;
     private final String hint;
+    private final String correctAnswerLabel;
 
     public EvaluationResult(boolean correct,
                             int scoreDelta,
                             int barometerDelta,
                             String explanation,
-                            String hint) {
+                            String hint,
+                            String correctAnswerLabel) {
         this.correct = correct;
         this.scoreDelta = scoreDelta;
         this.barometerDelta = barometerDelta;
         this.explanation = explanation != null ? explanation : "";
         this.hint = hint != null ? hint : "";
+        this.correctAnswerLabel = correctAnswerLabel != null ? correctAnswerLabel : "";
     }
 
     public boolean isCorrect() {
@@ -38,5 +41,9 @@ public class EvaluationResult {
 
     public String getHint() {
         return hint;
+    }
+
+    public String getCorrectAnswerLabel() {
+        return correctAnswerLabel;
     }
 }

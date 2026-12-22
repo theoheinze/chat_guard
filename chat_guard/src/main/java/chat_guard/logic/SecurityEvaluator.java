@@ -35,15 +35,16 @@ public class SecurityEvaluator {
             throw new IllegalArgumentException("Nachricht und Antwort dürfen nicht null sein.");
         }
 
+        String correctAnswerLabel = message.formatAcceptedResponses();
         ChatMessage.ResponseOption option = message.getAcceptedResponse(chosenResponse);
         if (option != null) {
             String hint = option.hint();
             if (chosenResponse == ResponseType.MELDEN && hint.toLowerCase(Locale.ROOT).contains("melden")) {
                 hint = "";
             }
-            return new EvaluationResult(true, POINTS_CORRECT, getBarometerGainForLevel(level), "", hint);
+            return new EvaluationResult(true, POINTS_CORRECT, getBarometerGainForLevel(level), "", hint, correctAnswerLabel);
         }
 
-        return new EvaluationResult(false, 0, -getBarometerPenaltyForLevel(level), message.getExplanation(), "");
+        return new EvaluationResult(false, 0, -getBarometerPenaltyForLevel(level), message.getExplanation(), "", correctAnswerLabel);
     }
 }
