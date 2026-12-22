@@ -6,6 +6,7 @@ public class LevelResult {
     private final boolean passed;
     private final int score;
     private final int barometerValue;
+    private final int maxBarometerValue;
     private final int correctMessages;
     private final int totalMessages;
     private final int stars;
@@ -21,10 +22,25 @@ public class LevelResult {
                        int stars,
                        boolean newHighscore,
                        String failureReason) {
+        this(level, passed, score, barometerValue, barometerValue,
+                correctMessages, totalMessages, stars, newHighscore, failureReason);
+    }
+
+    public LevelResult(int level,
+                       boolean passed,
+                       int score,
+                       int barometerValue,
+                       int maxBarometerValue,
+                       int correctMessages,
+                       int totalMessages,
+                       int stars,
+                       boolean newHighscore,
+                       String failureReason) {
         this.level = level;
         this.passed = passed;
         this.score = score;
         this.barometerValue = barometerValue;
+        this.maxBarometerValue = Math.max(barometerValue, maxBarometerValue);
         this.correctMessages = correctMessages;
         this.totalMessages = totalMessages;
         this.stars = stars;
@@ -46,6 +62,10 @@ public class LevelResult {
 
     public int getBarometerValue() {
         return barometerValue;
+    }
+
+    public int getMaxBarometerValue() {
+        return maxBarometerValue;
     }
 
     public int getCorrectMessages() {

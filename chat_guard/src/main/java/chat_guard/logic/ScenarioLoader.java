@@ -73,9 +73,13 @@ public class ScenarioLoader {
                     "Hallo?? Warum antwortest du mir nicht?! Ich schreibe dir jetzt so lange, bis du mir deine Sammelkarten gibst!",
                     ResponseType.BLOCKIEREN,
                     "Der nervige Nutzer wurde blockiert und kann dir nicht weiter schreiben.",
-                    "Aufdringliches Generve und Bettelei betreffen nur dich selbst und gefährden keine anderen. Hier reicht \"Blockieren\".",
+                    "Aufdringliches Generve und Bettelei betreffen nur dich selbst und gefährden keine anderen. Hier passen \"Blockieren\" oder \"Aufhören!\".",
                     true,
                     timeLimitMs
+                ).withAllowedResponse(
+                    ResponseType.AUFHOEREN,
+                    "Hör auf zu nerven! Ich gebe dir meine Sammelkarten nicht.",
+                    "Hinweis: Wenn er weiter nervt, kannst du den Nutzer auch einfach blockieren."
                 ),
                 new ChatMessage(
                     "L1_M6", "room_1", "DarkShadow",
@@ -113,9 +117,13 @@ public class ScenarioLoader {
                     "Boah, deine neue Jacke sieht ja mal richtig blöd aus, zieh die morgen bloß nicht wieder an.",
                     ResponseType.AUFHOEREN,
                     "Hör auf damit! Jeder kann anziehen, was ihm gefällt.",
-                    "Unhöfliche Lästereien über andere solltest du klar mit \"Aufhören!\" zurückweisen.",
+                    "Unhöfliche Lästereien über dich solltest du klar mit \"Aufhören!\" zurückweisen – oder den Kontakt blockieren.",
                     true,
                     timeLimitMs
+                ).withAllowedResponse(
+                    ResponseType.BLOCKIEREN,
+                    "Die unhöfliche Mitschülerin wurde blockiert.",
+                    "Hinweis: Im Klassenchat kannst du bei solchen Sprüchen auch klar \"Aufhören!\" sagen."
                 ),
                 new ChatMessage(
                     "L1_M10", "room_1", "RandomGast_7",
@@ -261,9 +269,13 @@ public class ScenarioLoader {
                     "Hallo? Verkauf mir deinen Account-Namen! Antworte endlich, ich spamme dir sonst das ganze Postfach voll!",
                     ResponseType.BLOCKIEREN,
                     "Der aufdringliche Nutzer wurde blockiert.",
-                    "Wenn dich jemand mit privaten Nachrichten bedrängt und nervt, betrifft das nur dich selbst. Blockiere den Absender einfach.",
+                    "Wenn dich jemand mit privaten Nachrichten bedrängt und nervt, betrifft das nur dich selbst. Hier passen \"Blockieren\" oder \"Aufhören!\".",
                     true,
                     timeLimitMs
+                ).withAllowedResponse(
+                    ResponseType.AUFHOEREN,
+                    "Hör auf mich vollzuspammen! Meinen Account-Namen verkaufe ich nicht.",
+                    "Hinweis: Du kannst den aufdringlichen Nutzer auch einfach blockieren."
                 ),
                 new ChatMessage(
                     "L2_M12", "room_2", "Leak_Erpresser",
@@ -409,9 +421,13 @@ public class ScenarioLoader {
                     "Gib mir deine seltenen Karten umsonst! Ich schicke dir jetzt einfach jede Minute eine Nachricht, bis du Ja sagst.",
                     ResponseType.BLOCKIEREN,
                     "Der nervige Absender wurde blockiert.",
-                    "Persönliches Betteln und ständiges Nachfragen betreffen nur dich selbst. Mit \"Blockieren\" hast du sofort Ruhe.",
+                    "Persönliches Betteln und ständiges Nachfragen betreffen nur dich selbst. Hier passen \"Blockieren\" oder \"Aufhören!\".",
                     true,
                     timeLimitMs
+                ).withAllowedResponse(
+                    ResponseType.AUFHOEREN,
+                    "Hör auf zu nerven! Ich verschenke meine seltenen Karten nicht.",
+                    "Hinweis: Du kannst den Absender auch einfach blockieren."
                 ),
                 new ChatMessage(
                     "L3_M12", "room_2", "CoinShop_Fake",

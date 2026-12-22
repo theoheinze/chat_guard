@@ -667,7 +667,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         String statsLine = "Punkte: " + result.getScore()
                 + "  ·  Korrekt: " + result.getCorrectMessages() + "/" + result.getTotalMessages()
                 + " (" + result.getAccuracyPercent() + " %)"
-                + "  ·  Chat-Sicherheit: " + result.getBarometerValue() + " %";
+                + "  ·  Max. Chat-Sicherheit: " + result.getMaxBarometerValue() + " %";
 
         if (result.isPassed()) {
             resultBannerPanel.setBackground(new Color(232, 245, 233));

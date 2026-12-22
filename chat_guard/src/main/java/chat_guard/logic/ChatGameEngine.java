@@ -23,6 +23,7 @@ public class ChatGameEngine {
 
     private int score;
     private int barometerValue;
+    private int maxBarometerValue;
     private int level;
     private int totalMessagesInLevel;
     private int correctMessagesCount;
@@ -74,6 +75,7 @@ public class ChatGameEngine {
         this.level = Math.max(1, Math.min(3, level));
         this.score = 0;
         this.barometerValue = INITIAL_BAROMETER;
+        this.maxBarometerValue = INITIAL_BAROMETER;
         this.correctMessagesCount = 0;
         this.running = true;
         this.paused = false;
@@ -180,6 +182,9 @@ public class ChatGameEngine {
             correctMessagesCount++;
             score += result.getScoreDelta();
             barometerValue = Math.min(100, barometerValue + result.getBarometerDelta());
+            if (barometerValue > maxBarometerValue) {
+                maxBarometerValue = barometerValue;
+            }
 
             if (barometerValue == 100 && !sheriffUnlocked) {
                 sheriffUnlocked = true;
@@ -322,6 +327,10 @@ public class ChatGameEngine {
         return barometerValue;
     }
 
+    public int getMaxBarometerValue() {
+        return maxBarometerValue;
+    }
+
     public int getCorrectMessagesCount() {
         return correctMessagesCount;
     }
@@ -386,15 +395,20 @@ public class ChatGameEngine {
                 : 0.0;
         int accuracyPercent = (int) Math.round(accuracy * 100.0);
 
-        boolean enoughSecurity = barometerValue >= MIN_PASS_BAROMETER;
+        // Nach einem Sheriff-Einsatz zählt der erreichte Höchstwert, damit der Reset auf 50 % nicht unfair bestraft
+        int securityForEvaluation = sheriffUsed
+                ? Math.max(barometerValue, maxBarometerValue)
+                : barometerValue;
+
+        boolean enoughSecurity = securityForEvaluation >= MIN_PASS_BAROMETER;
         boolean enoughAccuracy = accuracy >= MIN_PASS_ACCURACY;
         boolean passed = enoughSecurity && enoughAccuracy;
 
         if (passed) {
-            int stars = calculateStars(true, barometerValue, correctMessagesCount, totalMessagesInLevel);
+            int stars = calculateStars(true, securityForEvaluation, correctMessagesCount, totalMessagesInLevel);
             boolean isNewHighscore = highscoreManager.saveLevelResult(level, score, stars);
             LevelResult result = new LevelResult(
-                    level, true, score, barometerValue,
+                    level, true, score, barometerValue, maxBarometerValue,
                     correctMessagesCount, totalMessagesInLevel,
                     stars, isNewHighscore, ""
             );
@@ -425,7 +439,7 @@ public class ChatGameEngine {
 
     private void finishWithFailure(String reason) {
         LevelResult result = new LevelResult(
-                level, false, score, barometerValue,
+                level, false, score, barometerValue, maxBarometerValue,
                 correctMessagesCount, totalMessagesInLevel,
                 0, false, reason
         );

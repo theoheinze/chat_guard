@@ -33,38 +33,40 @@ public class RulesDialog extends JDialog {
         title.setForeground(new Color(31, 78, 121));
 
         String rulesText = """
-                Du moderierst einen Schüler-Chat. Klicke auf eine offene Nachricht und wähle per Mausklick die passende Reaktion aus:
+                Du moderierst einen Schüler-Chat. Klicke mit der Maus auf eine offene Nachricht und wähle unten die passende Reaktion:
 
                 1. Nett antworten:
-                   Für freundliche, harmlose Nachrichten von Mitschülerinnen und Mitschülern.
+                   Für freundliche, harmlose Nachrichten von Mitschülerinnen, Mitschülern und Mitspielern.
                 2. Aufhören!:
-                   Wenn jemand in der Gruppe unhöflich wird, gemeine Sprüche macht oder jemanden ausgrenzt.
+                   Wenn jemand unhöflich ist, lästert, jemanden ausgrenzt oder dich mit gemeinen Sprüchen nervt.
                 3. Blockieren:
-                   Bei nervigen oder unerwünschten Nachrichten, die nur dich selbst betreffen und andere nicht gefährden – z. B. aufdringliche Einzel-Kontaktversuche, persönliches Generve, unerwünschte Fremde oder lästige Bettel- und Ketten-Anfragen an dich.
+                   Bei nervigen oder unerwünschten Nachrichten, die nur dich selbst betreffen und andere nicht gefährden – z. B. aufdringliche Fremde, persönliches Betteln oder lästiges Generve.
                 4. Melden:
-                   Bei allem, was auch andere gefährdet oder schwerwiegend ist – z. B. Phishing-Links, Betrugs- und Abzock-Seiten, Gewinnspiel-Fallen in Gruppenchats, Erpressung, Drohungen, Verbreiten peinlicher oder intimer Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
+                   Bei allem, was auch andere gefährdet oder schwerwiegend ist – z. B. Phishing-Links, Betrugsseiten, Gewinnspiel-Fallen im Gruppenchat, verdächtige Downloads, Erpressung, Drohungen, peinliche oder intime Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
 
-                Tipp zu Grenzfällen:
-                - Bei einzelnen Grenzfällen können mehrere Reaktionen als richtig zählen – manchmal bekommst du dazu einen kurzen Hinweis.
+                Mehrere sinnvolle Antworten:
+                - Bei manchen Nachrichten gibt es mehr als eine gute Reaktion (z. B. Aufhören! oder Blockieren, oder im Grenzfall Blockieren neben Melden).
+                - Alle passenden Optionen zählen als richtig – manchmal bekommst du dazu einen kurzen Hinweis auf eine weitere gute Möglichkeit.
 
-                Zeitbalken pro Nachricht:
-                - Jede offene Nachricht hat einen farbigen Ablaufbalken.
-                - Läuft der Balken ab, gilt die Nachricht als verpasst und die Chat-Sicherheit sinkt stark.
-                - In der Pause und bei geöffneten Hinweisen laufen keine Timer weiter.
+                Zeitlimit pro Nachricht:
+                - Jede offene Nachricht hat ein Zeitlimit, das als farbiger Ablaufbalken unter der Nachricht herunterläuft.
+                - Läuft der Balken ab, gilt die Nachricht als verpasst und die Chat-Sicherheit sinkt.
+                - Während der Pause und bei geöffneten Hinweisen bleiben alle Timer stehen.
 
-                Wann ist ein Level bestanden?
-                - Fällt die Chat-Sicherheit zwischendurch auf 0 %, ist die Runde sofort verloren.
-                - Am Ende eines Levels brauchst du mindestens 50 % Chat-Sicherheit UND mindestens 75 % richtig moderierte Nachrichten.
+                Rettungsanker "Internet-Sheriff":
+                - Erreichst du 100 % Chat-Sicherheit, wird oben rechts der Button "Internet-Sheriff" aktiv.
+                - Ein Klick darauf moderiert sofort alle aktuell offenen Nachrichten in allen Chat-Kanälen korrekt und schreibt dir die Punkte gut.
+                - Danach startet die laufende Sicherheitsleiste wieder bei 50 %, bis du erneut 100 % erreichst.
+                - Für dein Endergebnis und deine Sterne zählt nach dem Einsatz fair deine maximal erreichte Chat-Sicherheit.
+
+                Bestehen, Sterne & Gesamt-Highscore:
+                - Fällt die laufende Chat-Sicherheit auf 0 %, ist die Runde sofort verloren.
+                - Zum Bestehen eines Levels brauchst du mindestens 75 % richtig moderierte Nachrichten und mindestens 50 % Chat-Sicherheit (nach Sheriff-Einsatz zählt dein Höchstwert).
                 - Sterne: 1 Stern fürs Bestehen, 2 Sterne ab 85 % korrekt und 70 % Sicherheit, 3 Sterne bei 100 % korrekt oder höchstens 1 Fehler ab 85 % Sicherheit.
                 - Dein Gesamt-Highscore ist die Summe deiner Bestpunktzahlen aus allen drei Leveln.
 
-                Rettungsanker "Internet-Sheriff":
-                - Erreichst du 100 % Chat-Sicherheit, wird der Button "Internet-Sheriff" oben rechts aktiv.
-                - Ein Klick darauf moderiert sofort alle aktuell offenen Nachrichten in allen Kanälen sicher und gutschreibt die Punkte.
-                - Danach startet die Chat-Sicherheit wieder bei 50 %, bis du erneut 100 % erreichst.
-
                 Tipp für Level 2 und 3:
-                - Behalte links die Chat-Kanäle im Blick. Zahlen hinter dem Raumnamen zeigen offene Nachrichten an.
+                - Behalte links alle Chat-Kanäle im Blick – Zahlen hinter dem Kanalnamen zeigen offene Nachrichten an.
                 """;
 
         JTextArea textArea = new JTextArea(rulesText);
