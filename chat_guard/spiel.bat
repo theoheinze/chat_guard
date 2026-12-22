@@ -3,9 +3,9 @@ setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
 
-set "JAR=target\DeinProjektName-1.0-SNAPSHOT.jar"
+set "JAR=target\chat-guard-1.0-SNAPSHOT.jar"
 set "JAVA_CMD=java"
-for /d %%D in ("%USERPROFILE%\.jdks\*21*") do (
+for /d %%D in ("%USERPROFILE%\.jdks\*-21*") do (
     if exist "%%~fD\bin\java.exe" (
         set "JAVA_HOME=%%~fD"
         set "JAVA_CMD=%%~fD\bin\java.exe"

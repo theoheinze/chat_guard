@@ -1,0 +1,519 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[T1]{fontenc}
+    \usepackage[utf8]{inputenc}
+    \usepackage{lmodern}
+    \usepackage{eurosym}
+    \DeclareUnicodeCharacter{20AC}{\euro}
+\else
+    \usepackage{fontspec}
+    \usepackage{eurosym}
+    \setsansfont{lmsans10-regular.otf}[
+        BoldFont=lmsans10-bold.otf,
+        ItalicFont=lmsans10-oblique.otf,
+        BoldItalicFont=lmsans10-boldoblique.otf
+    ]
+    \setmonofont{lmmono10-regular.otf}
+\fi
+\usepackage[ngerman]{babel}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+
+\definecolor{cgblue}{HTML}{1F4E79}
+\definecolor{cggreen}{HTML}{268A3E}
+\definecolor{cgorange}{HTML}{D67616}
+\definecolor{cgred}{HTML}{C6372F}
+\definecolor{cgbg}{HTML}{F3F5F8}
+\definecolor{cgneutral}{HTML}{E3E7ED}
+\definecolor{cgborder}{HTML}{C9D0DA}
+\definecolor{cgmuted}{HTML}{5A6470}
+\definecolor{cgdark}{HTML}{222831}
+\definecolor{cgtintblue}{HTML}{E7ECF0}
+\definecolor{cgtintgreen}{HTML}{E7F2EA}
+\definecolor{cgtintorange}{HTML}{FAEEE3}
+\definecolor{cgtintred}{HTML}{F9EBEA}
+\definecolor{nodebg}{HTML}{EAF2FA}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=cgblue,
+    pdftitle={Projektdokumentation: Chat-Guard (darkIT)},
+    pdfauthor={Theo Heinze}
+}
+
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.5pt}
+\emergencystretch=1.5em
+
+\newcommand{\compareimg}[4]{%
+    \begin{figure}[H]
+        \centering
+        \begin{subfigure}[b]{0.48\textwidth}
+            \centering
+            \fbox{\includegraphics[width=\textwidth]{prototype/#1}}
+            \subcaption{Ursprünglicher Prototyp}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}[b]{0.48\textwidth}
+            \centering
+            \fbox{\includegraphics[width=\textwidth]{final/#2}}
+            \subcaption{Finale Implementierung}
+        \end{subfigure}
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+\newcommand{\swatch}[1]{%
+    \fcolorbox{cgdark}{#1}{\rule{0pt}{6pt}\rule{12pt}{0pt}}\,%
+}
+
+\newcommand{\platzhalter}[1]{\textcolor{cgred}{\textbf{[PLATZHALTER: #1]}}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==================== TITELSEITE ====================
+\begin{titlepage}
+    \hypersetup{pageanchor=false}
+    \centering
+    \vspace*{3.2cm}
+
+    {\Huge\textbf{Projektdokumentation}\par}
+    \vspace{1.1cm}
+    {\Large Projektname: \textbf{Chat-Guard}\par}
+    \vspace{0.35cm}
+    {\normalsize Teil der Gruppenspielesammlung \textbf{darkIT}\par}
+    \vspace{2.5cm}
+
+    {\large\textbf{Programmierprojekt 3. Semester BIN -- WS 2026/27}\par}
+    \vspace{2.4cm}
+
+    {\large
+    Student/in: \textbf{Theo Heinze}\\[0.25cm]
+    Matrikelnummer: \textbf{1845965}\\[0.25cm]
+    Team: \textbf{Team 2}\\[0.25cm]
+    Datum: \textbf{22. Dezember 2026}
+    \par}
+
+    \vfill
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+% ==================== INHALTSVERZEICHNIS ====================
+\setcounter{tocdepth}{1}
+{\small\setlength{\parskip}{1pt}\tableofcontents}
+\newpage
+
+% ==================== 1 ÜBERBLICK ====================
+\section{Überblick}
+
+\subsection{Projektbeschreibung}
+\textbf{Chat-Guard} ist ein interaktives 2D-Messenger-Lernspiel für die Gruppenspielesammlung \emph{darkIT}. Es sensibilisiert Kinder und Jugendliche im Alter von 6 bis 14 Jahren spielerisch für Cybermobbing, Phishing-Links, Passwortabfragen, Erpressung, Schadsoftware-Downloads und geheime Treffen mit Fremden. Die Spielerin oder der Spieler moderiert schulnahe Gruppenchats und reagiert auf eingehende Nachrichten innerhalb eines Zeitlimits über vier Schaltflächen (\emph{Nett antworten}, \emph{Aufhören!}, \emph{Blockieren}, \emph{Melden}). Richtige Entscheidungen erhöhen Punkte und Chat-Sicherheit; bei Fehlern pausiert das Spiel und zeigt einen kindgerechten Sicherheitshinweis inklusive der richtigen Lösung. Erreicht die Chat-Sicherheit $100\,\%$, wird der \emph{Internet-Sheriff} als manueller Rettungsanker freigeschaltet.
+
+\subsection{Projektdetails}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Projektname:} Chat-Guard (Teil der Spielesammlung \emph{darkIT}, Team 2)
+    \item \textbf{Zeitraum:} WS 2026/2027 (Abgabe: 22. Dezember 2026)
+    \item \textbf{Zielgruppe:} Kinder und Jugendliche im Alter von 6 bis 14 Jahren
+    \item \textbf{Technologie:} Desktop-Anwendung in Java 21 LTS (Swing, Java Sound), Build mit Maven
+    \item \textbf{Integration:} Einbettbares \texttt{JPanel} (\texttt{ChatGuardMainPanel}) für \emph{darkIT} sowie eigenständiges Testfenster (\texttt{ChatGuardWindow} / \texttt{Main})
+\end{itemize}
+
+\subsection{Architektur}
+Der Quellcode trennt Spiellogik und Oberfläche strikt in einer 2-Schichten-Architektur (24 Produktivklassen unter \texttt{src/main/java}):
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \raggedright
+    \item \texttt{chat\_guard.logic} (ohne Swing-/AWT-Abhängigkeit): \texttt{ChatGameEngine} (zentrale Spielsteuerung, Round-Robin-Zustellung, Nachrichtentimer, Barometer, Sheriff, Sterne), \texttt{SecurityEvaluator} (Antwortprüfung und Hinweise), \texttt{ScenarioLoader} (37 Szenarien in 3 Leveln), \texttt{ChatRoom}, \texttt{ChatMessage} (inkl. \texttt{record ResponseOption}), \texttt{ResponseType}, \texttt{EvaluationResult}, \texttt{LevelResult}, \texttt{HighscoreManager} (lokale Persistenz) sowie das Observer-Interface \texttt{ChatGameEventListener}.
+    \item \texttt{chat\_guard.gui}: \texttt{ChatGuardMainPanel} (Ansichtswechsel per \texttt{CardLayout} und \texttt{cleanup()}), \texttt{ChatGuardWindow} (\texttt{JFrame}-Wrapper), \texttt{MainMenuPanel}, \texttt{LevelSelectPanel}, \texttt{ChatGamePanel} (Spielfeld, Pause-Overlay, Inline-Ergebnisbanner, \texttt{JLayeredPane}), \texttt{StatusBarPanel}, \texttt{MessageBubblePanel}, \texttt{FeedbackDialog}, \texttt{RulesDialog}, \texttt{SheriffOverlayPanel}, \texttt{StarRatingPanel}, \texttt{SoundPlayer} (prozedurale PCM-Sounds) und \texttt{UiTheme}.
+    \item \texttt{chat\_guard}: \texttt{Main} als schlanker Einstiegspunkt für die ausführbare JAR-Datei.
+\end{itemize}
+
+\texttt{ChatGuardMainPanel} übernimmt im Konstruktor ein \texttt{Runnable onExitToDarkIT}, stoppt beim Verlassen alle \texttt{javax.swing.Timer} über \texttt{cleanup()} und übergibt die Steuerung sauber an \emph{darkIT} zurück. Durch die strikte Trennung lässt sich die gesamte Spiellogik headless mit JUnit 5 testen.
+
+% ==================== 2 ANFORDERUNGEN ====================
+\section{Anforderungen}
+
+\subsection{Funktionale Anforderungen}
+\begin{description}[leftmargin=3.2em,style=nextline,itemsep=2pt]
+    \item[FA1] Das Spielfeld zeigt einen scrollbaren Chatverlauf mit abgerundeten Sprechblasen (\texttt{MessageBubblePanel}) und einer linken Seitenleiste zur Kanalauswahl inkl. Zähler offener Nachrichten.
+    \item[FA2] Vier Aktions-Buttons ermöglichen die Moderation der gewählten Nachricht (\emph{Nett antworten}, \emph{Aufhören!}, \emph{Blockieren}, \emph{Melden}) samt vorgefertigter Antwortzeile bei korrekter Wahl.
+    \item[FA3] Ein ampelfarbiges Sicherheitsbarometer ($0\,\%$--$100\,\%$) zeigt die aktuelle Chat-Sicherheit in Echtzeit.
+    \item[FA4] Bei einer Fehlentscheidung pausieren alle Timer und ein modaler \texttt{FeedbackDialog} nennt explizit die richtige Antwort (\emph{„Richtige Antwort: ...“}), eine Erklärung und eine Merkregel.
+    \item[FA5] Fällt das Barometer auf $0\,\%$ oder liegen am Levelende unter $75\,\%$ korrekte Antworten bzw. unter $50\,\%$ Chat-Sicherheit vor, endet die Runde mit einem roten Ergebnisbanner samt Ursache.
+    \item[FA6] Nachrichten erscheinen zeitgesteuert mit steigendem Tempo und eigenem Ablaufbalken (30\,s, 22\,s bzw. 17\,s je Level).
+    \item[FA7] In der Levelauswahl (\texttt{LevelSelectPanel}) wählt der Spieler zwischen drei Stufen mit 1, 2 bzw. 3 parallelen Chat-Kanälen.
+    \item[FA8] Ab $100\,\%$ Chat-Sicherheit schaltet sich der \emph{Internet-Sheriff} frei: Ein Klick löst Overlay und Fanfare aus, moderiert alle offenen Nachrichten aller Kanäle korrekt (+150 Punkte je Nachricht) und setzt das laufende Barometer auf $50\,\%$ zurück (erneut aufladbar; Höchstwert bleibt für Sterne erhalten).
+    \item[FA9] Hauptmenü und Levelauswahl zeigen Gesamt-Highscore, Bestpunktzahlen und Sterne (0--3) je Level an; neue Rekorde werden lokal in \texttt{chat\_guard\_highscore.txt} gespeichert.
+    \item[FA10] Das Spiel bietet eine Spielpause (Chat wird verdeckt), einen Regel-Dialog, Stummschaltung sowie eine saubere Rückkehr zu \emph{darkIT}.
+\end{description}
+
+\subsection{Nicht-funktionale Anforderungen}
+\begin{description}[leftmargin=3.2em,style=nextline,itemsep=2pt]
+    \item[NFA1] Kindgerechte Ergonomie (6--14 Jahre): große Buttons, hoher Kontrast, klare Sprache und gebündelte Schriftart \emph{Rubik} inkl. deutscher Umlaute.
+    \item[NFA2] Schnelle Reaktion ($<100\,\text{ms}$) auf dem Swing-EDT; asynchrone Audioausgabe im Daemon-Threadpool.
+    \item[NFA3] Strikte 2-Schichten-Architektur: \texttt{chat\_guard.logic} ist vollständig unabhängig von Swing und automatisiert headless testbar.
+    \item[NFA4] Absturzsicherheit bei Mehrfachklicks, fehlender oder beschädigter Highscore-Datei sowie fehlendem Audiogerät.
+    \item[NFA5] Einbettbar als einzelnes \texttt{JPanel} in \emph{darkIT} ohne Speicher- oder Timer-Lecks (\texttt{cleanup()}).
+    \item[NFA6] Ausführbare JAR deutlich unter 100\,MB (aktuell \textbf{236,26\,KB}) und über 1.000 eigene Codezeilen (aktuell \textbf{3.013 reine Codezeilen}).
+\end{description}
+
+% ==================== 3 USER STORIES ====================
+\section{User Stories}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{3.5cm}|Y|}
+\hline
+\textbf{User Story 1} & \textbf{Highscore knacken und Sterne sammeln} \\ \hline
+Rolle & Spielerin / Spieler \\ \hline
+Aktion & Ich möchte meinen Gesamt- und Level-Highscore verbessern und 3 Sterne erreichen. \\ \hline
+Ziel & Um meinen Fortschritt zu sehen und mich mit anderen zu messen. \\ \hline
+Akzeptanzkriterien & Hauptmenü zeigt den Gesamt-Highscore, Levelauswahl zeigt Bestpunkte und Sterne je Level; neue Rekorde werden am Levelende gespeichert und hervorgehoben. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{3.5cm}|Y|}
+\hline
+\textbf{User Story 2} & \textbf{Passwort-Phishing und Fake-Links melden} \\ \hline
+Rolle & Spielerin / Spieler \\ \hline
+Aktion & Ich möchte Phishing-Links, Passwortabfragen und verdächtige \texttt{.exe}-Dateien sofort melden. \\ \hline
+Ziel & Um meinen Account und die gesamte Chatgruppe vor Betrug und Schadsoftware zu schützen. \\ \hline
+Akzeptanzkriterien & Klick auf \emph{Melden} bei Phishing-/Malware-Fällen gibt +150 Punkte, erhöht das Barometer und markiert die Nachricht als gemeldet. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{3.5cm}|Y|}
+\hline
+\textbf{User Story 3} & \textbf{Cybermobbing und Ausgrenzung stoppen} \\ \hline
+Rolle & Spielerin / Spieler \\ \hline
+Aktion & Ich möchte Beleidigungen, Lästern und Ausgrenzung im Gruppenchat zurückweisen. \\ \hline
+Ziel & Damit das Chatklima freundlich bleibt und niemand verletzt wird. \\ \hline
+Akzeptanzkriterien & Klick auf \emph{Aufhören!} bei Mobbing-Nachrichten zeigt eine klare Gegenrede, vergibt Punkte und stabilisiert das Barometer. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{3.5cm}|Y|}
+\hline
+\textbf{User Story 4} & \textbf{Persönliches Generve blockieren} \\ \hline
+Rolle & Spielerin / Spieler \\ \hline
+Aktion & Ich möchte aufdringliche Störer, die nur mich persönlich vollspammen, blockieren können. \\ \hline
+Ziel & Um in Ruhe weiterzuchatten, ohne harmlosen Spam mit schweren Gefahren zu verwechseln. \\ \hline
+Akzeptanzkriterien & Bei persönlichem Spam zählen \emph{Blockieren} (primär) und \emph{Aufhören!} (mit kurzem Hinweis) als korrekt; Gefahren für andere verlangen strikt \emph{Melden}. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{3.5cm}|Y|}
+\hline
+\textbf{User Story 5} & \textbf{Internet-Sheriff als Rettungsanker freischalten} \\ \hline
+Rolle & Spielerin / Spieler \\ \hline
+Aktion & Ich möchte durch gute Moderation $100\,\%$ Sicherheit erreichen und den Internet-Sheriff rufen. \\ \hline
+Ziel & Um in hektischen Mehrkanal-Phasen alle offenen Nachrichten auf einmal sicher zu bereinigen. \\ \hline
+Akzeptanzkriterien & Ab $100\,\%$ wird der Sheriff-Button orange und klickbar; Klick startet Overlay/Fanfare, löst alle offenen Nachrichten korrekt auf und setzt das Barometer fair auf $50\,\%$. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|p{3.5cm}|Y|}
+\hline
+\textbf{User Story 6} & \textbf{Aus Fehlentscheidungen lernen} \\ \hline
+Rolle & Entwickler / Pädagogik \\ \hline
+Aktion & Ich möchte bei jeder falschen Reaktion eine kindgerechte Erklärung samt richtiger Antwort einblenden. \\ \hline
+Ziel & Damit das Kind das Risiko versteht und beim nächsten Mal richtig handelt. \\ \hline
+Akzeptanzkriterien & Fehlentscheidung stoppt alle Timer und öffnet \texttt{FeedbackDialog} mit grünem Badge (\emph{„Richtige Antwort: ...“}), Erklärung und Merkregel. \\ \hline
+\end{tabularx}
+\end{table}
+
+% ==================== 4 UMGESETZTE SCREENS (VORHER/NACHHER) ====================
+\section{Umgesetzte Screens (Vorher/Nachher-Vergleich)}
+
+Alle fünf ursprünglich skizzierten Prototyp-Ansichten wurden systematisch in die finale Java-Swing-Oberfläche überführt und im Projektverlauf funktional erweitert. Die Abbildungen~\ref{fig:vergleich-mainmenu} bis \ref{fig:vergleich-victory} stellen jeweils die ursprüngliche Skizze der finalen Implementierung gegenüber.
+
+\subsection{Hauptmenü und Levelauswahl}
+\compareimg{chat_guard_main_menu.png}{chat_guard_main_menu.png}{Vorher/Nachher-Vergleich: Hauptmenü (\texttt{MainMenuPanel})}{fig:vergleich-mainmenu}
+
+\textbf{Beschreibung \& Evolution:} Die vertikale Grundstruktur mit blauem Header, Highscore-Karte, grünem Start-Button und Regel-Zugang aus Abbildung~\ref{fig:vergleich-mainmenu} wurde übernommen und mit \texttt{UiTheme} (Schrift \emph{Rubik}, weißer Text auf \texttt{PRIMARY\_BLUE}, erklärender Untertitel) kontraststark umgesetzt. Neu hinzugekommen sind der Button \emph{Zurück zu darkIT} für die Sammlungsintegration sowie die nachgelagerte \texttt{LevelSelectPanel}, in der für jedes der drei Level (Tabelle~\ref{tab:stufen}) die Bestpunktzahl und 0--3 Sterne angezeigt werden.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Eigenschaft} & \textbf{Level 1: Klassenchat} & \textbf{Level 2: Gamer-Klub} & \textbf{Level 3: Multi-Chat} \\
+\midrule
+Chat-Kanäle & 1 & 2 & 3 \\
+Nachrichten gesamt (37) & 9 & 12 & 16 \\
+Zeitlimit je Nachricht & 30\,s & 22\,s & 17\,s \\
+Spawn-Intervall (Start $\rightarrow$ Min.) & 7,2\,s $\rightarrow$ 5,4\,s & 5,6\,s $\rightarrow$ 4,0\,s & 4,6\,s $\rightarrow$ 3,2\,s \\
+Barometer (Richtig / Fehler) & $+12\,\%$ / $-15\,\%$ & $+11\,\%$ / $-18\,\%$ & $+10\,\%$ / $-20\,\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Übersicht der drei Spielstufen (Werte aus \texttt{ScenarioLoader}, \texttt{ChatGameEngine}, \texttt{SecurityEvaluator})}
+\label{tab:stufen}
+\end{table}
+
+\subsection{Hauptspielansicht (Chat-Messenger)}
+\compareimg{chat_guard_gui_prototype.png}{chat_guard_gui.png}{Vorher/Nachher-Vergleich: Hauptspielansicht (\texttt{ChatGamePanel}, \texttt{StatusBarPanel}, \texttt{MessageBubblePanel})}{fig:vergleich-chatgui}
+
+\textbf{Beschreibung \& Evolution:} Das Dreizonen-Messenger-Layout aus Abbildung~\ref{fig:vergleich-chatgui} (Statusleiste oben, Chat-Kanäle links, Verlauf zentral, vier Aktions-Buttons unten) blieb unverändert. In \texttt{StatusBarPanel} wurden \emph{Menü}, Levelanzeige, \emph{Pause} und \emph{Ton: An/Aus} ergänzt. Die Kanal-Buttons erhielten Live-Zähler und orange Hervorhebung für offene Nachrichten in anderen Kanälen. In \texttt{MessageBubblePanel} wichen Avatare übersichtlichen Karten mit vorgefertigten Antworten und einem farbigen Ablaufbalken unter jeder offenen Nachricht. Zudem wurde \emph{Melden} auf \texttt{PRIMARY\_BLUE} umgestellt, um es optisch klar von \emph{Blockieren} (Rot) zu trennen. Bei Klick auf \emph{Pause} verdeckt ein Pause-Overlay den Chat, und beim Auslösen des Sheriffs blendet \texttt{SheriffOverlayPanel} über eine \texttt{JLayeredPane} für 1,2\,s einen 6-zackigen Sheriffstern ein.
+
+\subsection{Sicherheits-Hinweis (Lern-Feedback bei Fehlentscheidung)}
+\compareimg{chat_guard_feedback_popup.png}{chat_guard_feedback_popup.png}{Vorher/Nachher-Vergleich: Sicherheits-Hinweis (\texttt{FeedbackDialog})}{fig:vergleich-feedback}
+
+\textbf{Beschreibung \& Evolution:} Statt einer dunklen Overlay-Box (Abbildung~\ref{fig:vergleich-feedback}) nutzt der modale \texttt{FeedbackDialog} eine gut lesbare Warnkarte in \texttt{TINT\_ORANGE} mit 3\,px \texttt{WARNING\_ORANGE}-Rahmen, während im Hintergrund die falsch moderierte Nachricht rot markiert bleibt und alle Timer pausieren. Funktional entscheidend ist der neu ergänzte grün gerahmte Lösungs-Badge (\emph{„Richtige Antwort: <Bezeichnung>“}, bei zwei gültigen Optionen z.\,B. \emph{„Aufhören! oder Blockieren“}) sowie die abgetrennte \emph{Merke:}-Zeile zur klaren Abgrenzung von \emph{Melden} und \emph{Blockieren}.
+
+\subsection{Game-Over-Ansicht}
+\compareimg{chat_guard_game_over.png}{chat_guard_game_over.png}{Vorher/Nachher-Vergleich: Game-Over-Ansicht (\texttt{ChatGamePanel.resultBannerPanel})}{fig:vergleich-gameover}
+
+\textbf{Beschreibung \& Evolution:} Während der Prototyp (Abbildung~\ref{fig:vergleich-gameover}) und Version \texttt{v1} noch ein eigenes Vollbild- bzw. Overlay-Panel nutzten, blendet die finale Umsetzung im unteren Bereich per \texttt{CardLayout} ein kompaktes rotes Inline-Ergebnisbanner ein. Dadurch bleibt der gesamte Chatverlauf mit allen rot markierten Fehlern oben scrollbar und nachvollziehbar. Zusätzlich nennt das Banner den konkreten Ausfallgrund (Barometer $0\,\%$, unter $75\,\%$ korrekt oder unter $50\,\%$ Sicherheit) samt Statistikzeile und den Buttons \emph{Nochmal spielen} und \emph{Zur Levelauswahl}.
+
+\subsection{Sieges- und Auswertungsansicht}
+\compareimg{chat_guard_victory_screen.png}{chat_guard_victory_screen.png}{Vorher/Nachher-Vergleich: Sieges-Ansicht (\texttt{ChatGamePanel.resultBannerPanel})}{fig:vergleich-victory}
+
+\textbf{Beschreibung \& Evolution:} Analog zur Niederlage ersetzt auch beim Sieg (Abbildung~\ref{fig:vergleich-victory}) ein grünes Inline-Banner den früheren Vollbild-Screen, sodass der abgeschlossene Chatverlauf (im Screenshot inkl. orangefarbenem Internet-Sheriff-Eingriff und gelöster \texttt{DarkShadow}-Erpressung) direkt nachgelesen werden kann. Neu ergänzt wurden das per \texttt{Graphics2D} gezeichnete \texttt{StarRatingPanel} (1--3 Sterne), die Anzeige der maximal erreichten Chat-Sicherheit, die Rekordmeldung sowie der direkte \emph{Nochmal spielen}-Button.
+
+% ==================== 5 BENUTZERFLUSS ====================
+\section{Benutzerfluss}
+
+\subsection{Hauptfluss: Eine typische Spielrunde}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item Der Nutzer öffnet \emph{Chat-Guard} (eigenständig oder in \emph{darkIT}) und sieht das Hauptmenü mit Gesamt-Highscore.
+    \item Optional öffnet der Nutzer \emph{Regeln \& Anleitung} (\texttt{RulesDialog}).
+    \item Nach Klick auf \emph{Spiel starten} wählt der Nutzer in der Levelauswahl Level 1, 2 oder 3.
+    \item Im Messenger treffen zeitgesteuert Nachrichten in 1--3 Kanälen ein; der Nutzer wählt eine offene Nachricht und klickt einen der vier Aktions-Buttons.
+    \item Bei einer Fehlentscheidung pausieren alle Timer und der \texttt{FeedbackDialog} erklärt Risiko und richtige Antwort.
+    \item Ab $100\,\%$ Chat-Sicherheit kann der \emph{Internet-Sheriff} manuell ausgelöst werden, um alle offenen Nachrichten kanalübergreifend aufzulösen.
+    \item Nach der letzten Nachricht oder bei $0\,\%$ Barometer erscheint unten das Inline-Ergebnisbanner mit Punkten, Sternen, Highscore-Hinweis und Navigations-Buttons.
+\end{enumerate}
+
+\subsection{Ablaufdiagramm}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.4cm,
+    box/.style={
+        rectangle, rounded corners=3pt, draw=cgblue, thick,
+        fill=nodebg, minimum width=3.0cm, minimum height=0.8cm,
+        align=center, font=\small
+    },
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=cgblue}
+]
+    \node[box] (menu) {Hauptmenü};
+    \node[box, right=1.9cm of menu] (rules) {Regel-Dialog};
+    \node[box, left=1.8cm of menu] (darkit) {darkIT-Host};
+    \node[box, below=of menu] (level) {Levelauswahl};
+    \node[box, below=of level] (game) {Chat-Spielfeld};
+    \node[box, left=1.8cm of game] (pause) {Pause-Overlay};
+    \node[box, right=1.9cm of game] (feedback) {Sicherheits-Tipp};
+    \node[box, below=0.95cm of feedback] (sheriff) {Internet-Sheriff\\(ab 100\,\%)};
+    \node[box, below=1.45cm of game] (result) {Inline-Ergebnis\\(Sieg / Game Over)};
+
+    \draw[arrow] (menu) -- node[above, font=\scriptsize]{Zurück} (darkit);
+    \draw[<->, arrow] (menu) -- (rules);
+    \draw[<->, arrow] (menu) -- (level);
+    \draw[arrow] (level) -- node[right, font=\scriptsize]{Level 1--3} (game);
+    \draw[<->, arrow] (game) -- node[above, font=\scriptsize]{Pause} (pause);
+    \draw[arrow] (pause.north) |- node[pos=0.25, left, font=\scriptsize]{Abbruch} (level.west);
+    \draw[<->, arrow] (game) -- node[above, font=\scriptsize]{Fehler} (feedback);
+    \draw[<->, arrow] (game.south east) -- node[above, sloped, font=\scriptsize]{Rettungsanker} (sheriff.west);
+    \draw[arrow] (game) -- node[right, font=\scriptsize]{Ende / 0\,\%} (result);
+    \draw[arrow] (result.west) -- ++(-0.85,0) |- node[pos=0.22, left, font=\scriptsize]{Nochmal / Nächstes} ([yshift=-0.22cm]game.west);
+    \draw[arrow] (result.east) -- ++(4.4,0) |- node[pos=0.18, right, font=\scriptsize]{Levelauswahl} (level.east);
+\end{tikzpicture}
+\caption{Navigations- und Zustandsfluss durch Chat-Guard}
+\label{fig:flow}
+\end{figure}
+
+% ==================== 6 DESIGN- UND STYLE GUIDELINES ====================
+\section{Design- und Style Guidelines}
+
+\subsection{Farbpalette}
+Alle Farben und Pastell-Tönungen (\texttt{tint(base, weight)}) sind zentral in \texttt{chat\_guard.gui.UiTheme} definiert (Tabelle~\ref{tab:farben}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l l l Y}
+\toprule
+\textbf{Farbe (\texttt{UiTheme})} & \textbf{Hex} & \textbf{RGB} & \textbf{Verwendung} \\
+\midrule
+\swatch{cgblue} \texttt{PRIMARY\_BLUE} & \texttt{\#1F4E79} & 31, 78, 121 & Header, Statusleiste, aktiver Kanal, \emph{Melden}-Button \\
+\swatch{cggreen} \texttt{SUCCESS\_GREEN} & \texttt{\#268A3E} & 38, 138, 62 & \emph{Nett antworten}, Spielstart, Level 1, Barometer $\ge 70\,\%$ \\
+\swatch{cgorange} \texttt{WARNING\_ORANGE} & \texttt{\#D67616} & 214, 118, 22 & \emph{Aufhören!}, Sheriff aktiv, Sterne, Highscore, Level 2 \\
+\swatch{cgred} \texttt{DANGER\_RED} & \texttt{\#C6372F} & 198, 55, 47 & \emph{Blockieren}, Fehler, Game Over, Level 3, Barometer $<35\,\%$ \\
+\swatch{cgbg} \texttt{BACKGROUND\_LIGHT} & \texttt{\#F3F5F8} & 243, 245, 248 & Seitenleiste, Menü-Hintergrund, offene Sprechblasen \\
+\swatch{cgneutral} \texttt{NEUTRAL\_SURFACE} & \texttt{\#E3E7ED} & 227, 231, 237 & Sekundärbuttons, gesperrter Sheriff, leere Sterne \\
+\swatch{cgdark} \texttt{TEXT\_DARK} & \texttt{\#222831} & 34, 40, 49 & Primärer Nachrichtentext, dunkle Beschriftungen \\
+\swatch{cgmuted} \texttt{TEXT\_MUTED} & \texttt{\#5A6470} & 90, 100, 112 & Statuszeilen, Statistiken, Untertitel \\
+\swatch{cgtintblue} Pastell-Tönungen & \texttt{TINT\_*} & berechnet & Aktive Auswahl (Blau), gelöst (Grün), Feedback/Sheriff (Orange), Fehler (Rot) \\
+\bottomrule
+\end{tabularx}
+\caption{Zentrale Farbpalette aus \texttt{chat\_guard.gui.UiTheme}}
+\label{tab:farben}
+\end{table}
+
+\subsection{Typographie}
+Als einheitliche Schriftart ist \textbf{Rubik} (\texttt{/fonts/Rubik-Regular.ttf} und \texttt{/fonts/Rubik-Bold.ttf}) über den Classpath eingebettet. Sie deckt alle deutschen Umlaute sowie \emph{ß} und \emph{€} vollständig ab; bei einem Ladefehler greift ein Fallback auf \emph{Segoe UI}, \emph{DejaVu Sans}, \emph{Liberation Sans} oder \texttt{Font.SANS\_SERIF}.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Haupttitel / Levelauswahl / Highscore:} 34\,pt / 30\,pt / 28\,pt fett
+    \item \textbf{Pause-Titel / Levelkarten / Ergebnisbanner:} 26\,pt / 20\,pt fett
+    \item \textbf{Aktions-Buttons \& Nachrichtentext:} 15\,pt fett bzw. regulär
+    \item \textbf{Statusleiste, Kanäle \& Statuszeilen:} 12--16\,pt
+\end{itemize}
+
+\subsection{Komponenten-Spezifikationen, Audio und Medien}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Fenster \& Layout:} $1024 \times 768$\,px Mindest- und Startgröße (\texttt{ChatGuardWindow}), flexibel über Swing-Layouts; \texttt{SheriffOverlayPanel} liegt in einer \texttt{JLayeredPane} statt einer \texttt{GlassPane}, damit das Host-Fenster von \emph{darkIT} unberührt bleibt.
+    \item \textbf{Vektorgrafiken:} Sprechblasen (\texttt{MessageBubblePanel}), 0--3 Sterne (\texttt{StarRatingPanel}) und der 6-zackige Sheriffstern (\texttt{SheriffOverlayPanel}) werden direkt per \texttt{Graphics2D} gerendert -- keine externen Bilddateien zur Laufzeit nötig.
+    \item \textbf{Audio (6 prozedurale Effekte):} \texttt{SoundPlayer} synthetisiert alle sechs Effekte als 44,1\,kHz / 16-Bit-Mono-PCM im Arbeitsspeicher und gibt sie über \texttt{SourceDataLine} in einem Daemon-Threadpool aus: \texttt{MESSAGE\_INCOMING} (Zweiton-Chime), \texttt{CORRECT\_REPLY} (Sende-Pop), \texttt{ERROR} (Warnton), \texttt{SHERIFF\_FANFARE} (C-Dur-Fanfare), \texttt{LEVEL\_VICTORY} (Siegesmelodie) und \texttt{LEVEL\_FAILED} (absteigende Kadenz). Über \emph{Ton: An/Aus} stummschaltbar; fehlende Audiohardware wird stumm abgefangen.
+    \item \textbf{Medien \& Lizenzen:} Einzige externe Ressource ist die Schriftart \emph{Rubik} (\texttt{src/main/resources/fonts/Rubik-Regular.ttf}, \texttt{Rubik-Bold.ttf}, \texttt{OFL.txt}, Urheber: The Rubik Project Authors / Google Fonts, Lizenz: \textbf{SIL Open Font License 1.1}). Sämtliche Sounds, Vektorgrafiken, UI-Skizzen und Screenshots sind Eigenentwicklungen ohne Rechte Dritter.
+\end{itemize}
+
+% ==================== 7 TEST-SZENARIEN ====================
+\section{Test-Szenarien}
+
+\subsection{Automatisierte Tests (JUnit 5)}
+Alle \textbf{22 automatisierten Tests} in zwei Testklassen laufen mit \texttt{mvn clean package} (Java 21, Surefire) in unter 0,5\,s fehlerfrei headless durch (\textbf{22 bestanden, 0 Fehler}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \texttt{ChatGameEngineTest} (21 Tests): Prüft Classpath-Laden und Umlaute von \emph{Rubik}, Initialzustand, alle 37 Szenarien (Kanalanzahl, keine Duplikate, \texttt{DarkShadow}-Erpressung, Phishing-Links strikt \emph{Melden}), Tempo-Progression, Sheriff-Freischaltung ab $100\,\%$ samt kanalübergreifender Auflösung, \texttt{maxBarometerValue}-Schutz, \texttt{FeedbackDialog}-Formatierung (\emph{„Richtige Antwort: ...“} für Einzel- und Mehrfachantworten), Game Over bei $0\,\%$ sowie Nichtbestehen bei $<50\,\%$ Barometer oder $<75\,\%$ Genauigkeit, Zeitabläufe, Pause-Timerstopp, Sterne-Schwellwerte und Highscore-Persistenz.
+    \item \texttt{SetupTest} (1 Test): Basisprüfung des JUnit-5-Setups.
+\end{itemize}
+
+\subsection{Zentrale manuelle Szenarien}
+\textbf{Szenario 1 (Phishing \& Malware melden):} Bei \texttt{GewinnBot\_24} oder \texttt{FreeRobux\_2026} (\texttt{super\_cheat.exe}) auf \emph{Melden} klicken $\rightarrow$ +150 Punkte, Barometer steigt, Blase wird grün markiert, Sende-Pop ertönt.\\
+\textbf{Szenario 2 (Fehlentscheidung \& Lern-Feedback):} Bei einer gefährlichen Nachricht bewusst falsch reagieren $\rightarrow$ alle Timer stoppen, Barometer sinkt, Warnton ertönt, \texttt{FeedbackDialog} zeigt \emph{„Richtige Antwort: Melden“}, Erklärung und Merkregel.\\
+\textbf{Szenario 3 (Internet-Sheriff als Rettungsanker):} Barometer auf $100\,\%$ bringen und auf den orangefarbenen Button \emph{Internet-Sheriff} klicken $\rightarrow$ Fanfare und 1,2\,s Overlay erscheinen, alle offenen Nachrichten aller Kanäle werden korrekt aufgelöst (+150 Pkt. je Nachricht), laufendes Barometer startet fair bei $50\,\%$.\\
+\textbf{Szenario 4 (Highscore \& Neustart):} Level bestehen und Anwendung neu starten $\rightarrow$ Bestpunktzahl, Sterne und Gesamt-Highscore bleiben über \texttt{chat\_guard\_highscore.txt} erhalten; bei fehlender Datei startet das Spiel sauber mit 0.
+
+\subsection{Testprotokoll aus der Projektplanung (T1--T10)}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|l|Y|p{4.3cm}|l|}
+\hline
+\textbf{ID} & \textbf{Ablauf / Prüfpunkt} & \textbf{Geprüft mit} & \textbf{Ergebnis} \\
+\hline
+T1 & Cybermobbing moderieren (\emph{Aufhören!} / \emph{Melden}) & GUI-Durchlauf, JUnit & ok \\
+T2 & Phishing-Link / Malware abwehren (\emph{Melden}) & GUI-Durchlauf, JUnit & ok \\
+T3 & Fehlentscheidung öffnet \texttt{FeedbackDialog} mit richtiger Lösung & GUI-Durchlauf, JUnit & ok \\
+T4 & Barometer fällt auf $0\,\%$ $\rightarrow$ Game-Over-Banner & GUI-Durchlauf, JUnit & ok \\
+T5 & Internet-Sheriff bei $100\,\%$ auslösen & GUI-Durchlauf, JUnit & ok \\
+T6 & Pause-Overlay und Ton-Stummschaltung testen & GUI-Durchlauf, JUnit & ok \\
+T7 & Level-Sieg speichert Highscore und Sterne dauerhaft & GUI-Durchlauf, JUnit & ok \\
+T8 & Start ohne vorhandene Highscore-Datei & GUI-Durchlauf, JUnit & ok \\
+T9 & Level 1--3 nacheinander spielen (Tempo \& Kanäle) & GUI-Durchlauf, JUnit & ok \\
+T10 & Mehrfach starten/beenden (\texttt{cleanup()} / \emph{darkIT}-Callback) & Testfenster (\texttt{ChatGuardWindow}) & ok \\
+\hline
+\end{tabularx}
+\caption{Status der geplanten Systemtests T1--T10 (Stand: 22.12.2026)}
+\label{tab:testprotokoll}
+\end{table}
+
+\textbf{Usability-Test mit externer Testperson:} Yuma Schöndube, 23 Jahre alt, am 19.12.26. Feedback: Leveldesign zu schwer, Farben zu grell.
+
+% ==================== 8 PROBLEME UND ERKENNTNISSE ====================
+\section{Probleme und Erkenntnisse}
+
+\subsection{Erfolge}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Strikte 2-Schichten-Architektur ermöglichte 22 schnelle, verlässliche JUnit-5-Tests ohne GUI-Abhängigkeit.
+    \item Durch den Wechsel auf Inline-Ergebnisbanner bleibt der Chatverlauf nach Sieg und Niederlage zur pädagogischen Nachbetrachtung sichtbar.
+    \item Prozedurale PCM-Audio-Synthese und \texttt{Graphics2D}-Vektorgrafiken halten die JAR mit 236\,KB extrem schlank und frei von Lizenzrisiken.
+    \item Alle neun iterativen Meilenstein-Versionen (\texttt{v1-basis-stabil} bis \texttt{v9-final}) sind sauber per Git-Tags nachvollziehbar.
+\end{itemize}
+
+\subsection{Gelöste Probleme}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Problem:} Nach einem Internet-Sheriff-Einsatz wurde das Barometer auf $50\,\%$ zurückgesetzt, was eine strenge Sternwertung am Levelende unfair verschlechterte.\\
+    \textbf{Lösung:} Einführung von \texttt{maxBarometerValue} in \texttt{ChatGameEngine} und \texttt{LevelResult}, sodass nach einem Sheriff-Einsatz der erreichte Höchstwert für Bestehen und Sterne zählt.
+    \item \textbf{Problem:} Bei reinem Spam/Generve war nicht immer eindeutig, ob \emph{Blockieren} oder \emph{Aufhören!} gemeint war; zudem nannte der \texttt{FeedbackDialog} zunächst nicht direkt den richtigen Button.\\
+    \textbf{Lösung:} Mehrfachantworten über \texttt{ChatMessage.withAllowedResponse(...)} bei den drei persönlichen Spam-Fällen (während Gefahren für andere strikt \emph{Melden} erfordern) sowie der neue grüne Lösungs-Badge \emph{„Richtige Antwort: ...“} in \texttt{FeedbackDialog} (\texttt{v9-final}).
+    \item \textbf{Problem:} Eine \texttt{JFrame}-GlassPane für das Sheriff-Overlay hätte das Host-Fenster von \emph{darkIT} beeinflusst; außerdem hatte \texttt{pom.xml} anfangs noch den Template-Namen \texttt{DeinProjektName}.\\
+    \textbf{Lösung:} Einbettung von \texttt{SheriffOverlayPanel} in eine panel-interne \texttt{JLayeredPane} sowie vollständige Bereinigung von \texttt{pom.xml} (\texttt{de.hsh.darkit:chat-guard}) und \texttt{spiel.bat} inkl. präzisiertem JDK-21-Suchmuster (\texttt{*-21*}).
+\end{itemize}
+
+\subsection{Zukünftige Verbesserungen}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Ergänzung direkter Tastaturkürzel (z.\,B. Tasten \texttt{1}--\texttt{4} für die vier Moderations-Buttons und \texttt{Esc} für Pause).
+    \item Auslagerung der Chat-Szenarien in eine externe JSON-/Textdatei, um Lehrkräften eigene Themenpakete ohne Neukompilierung zu ermöglichen.
+    \item Abschließender Integrationstest (T10) direkt im zusammengeführten \emph{darkIT}-Hauptprogramm.
+\end{itemize}
+
+% ==================== 9 FAZIT ====================
+\section{Fazit}
+\textbf{Chat-Guard} verbindet ein realitätsnahes Messenger-Spielprinzip mit konkreter Medienkompetenz- und IT-Sicherheitsbildung für Kinder und Jugendliche. Durch die klare Unterscheidung zwischen freundlicher Kommunikation, Grenzsetzung gegen Mobbing, Blockieren persönlicher Störer und sofortigem Melden echter Gefahren -- unterstützt durch den \texttt{FeedbackDialog} mit Lösungsanzeige und den \emph{Internet-Sheriff} -- entsteht ein hoher Lerneffekt ohne Frustration. Die saubere 2-Schichten-Architektur, 22 bestandene JUnit-5-Tests, 3.013 reine Codezeilen und die 236\,KB schlanke JAR-Datei sichern eine zuverlässige Integration in die Spielesammlung \emph{darkIT}.
+
+% ==================== ANHANG ====================
+\appendix
+
+\section{Chat-Szenarien und Bewertungsregeln}
+\texttt{ScenarioLoader} stellt \textbf{37 eindeutige Nachrichten} ohne Duplikate bereit:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Level 1 -- Klassenchat (1 Kanal, 9 Nachrichten):} Alltagsfragen (\emph{Mia}, \emph{Tom}, \emph{Leonie}, \emph{Ben}), Auslachen (\emph{Max\_99} $\rightarrow$ Aufhören!), Bettelei (\emph{Nerv\_Timmy} $\rightarrow$ Blockieren/Aufhören!), Gewinnspiel-Link (\emph{GewinnBot\_24}), 20-€-Erpressung (\emph{DarkShadow}) und Gewaltdrohung (\emph{HateAccount\_1} $\rightarrow$ jeweils Melden).
+    \item \textbf{Level 2 -- Gamer-Klub \& Handels-Chat (2 Kanäle, 12 Nachrichten):} Spielverabredungen und Tausch (\emph{Nett antworten}), Wut-Sprüche/Ausgrenzung (\emph{RageKid\_88}, \emph{GildeTroll} $\rightarrow$ Aufhören!), Account-Spam (\emph{NervKunde\_3} $\rightarrow$ Blockieren/Aufhören!), Support-Phishing, Zugangsdaten-Betrug, Foto-/Guthabenkarten-Erpressung und geheimes Park-Treffen ($\rightarrow$ strikt Melden).
+    \item \textbf{Level 3 -- Klassen-Gruppe, Tausch-Börse \& Zocker-Chat (3 Kanäle, 16 Nachrichten):} Freundliche Klassen-/Tauschnachrichten, Lästern und Ausgrenzung (\emph{Aufhören!}), Meme-Spam (\emph{KettenNerv\_3} $\rightarrow$ Blockieren/Aufhören!) sowie heimliches Umkleidefoto, Noten-/Coin-Phishing, \texttt{super\_cheat.exe}-Malware, geheimes Treffen gegen Konsole und Drohung vor der Haustür ($\rightarrow$ strikt Melden).
+\end{itemize}
+\textbf{Bestehen \& Sterne:} Ein Level ist ab $\ge 75\,\%$ korrekten Antworten und $\ge 50\,\%$ Chat-Sicherheit (nach Sheriff-Einsatz zählt \texttt{maxBarometerValue}) bestanden. Sterne: 1 Stern fürs Bestehen, 2 Sterne ab $\ge 85\,\%$ korrekt und $\ge 70\,\%$ Sicherheit, 3 Sterne bei 0 Fehlern oder höchstens 1 Fehler ab $\ge 85\,\%$ Sicherheit.
+
+\section{Technische Details}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Voraussetzungen:} Java 21 LTS (getestet mit Eclipse Temurin \texttt{21.0.13.1}, \texttt{<release>21</release>}, \texttt{-Xlint:all,-serial,-this-escape}), Apache Maven 3.9+, Laufzeit ausschließlich Java-Standardbibliothek (Swing, Java Sound); Tests mit JUnit 5 (\texttt{junit-jupiter:5.11.4}).
+    \item \textbf{Begründung Maven:} Deklaratives Dependency-Management für JUnit 5, reproduzierbarer Ein-Befehl-Build (\texttt{mvn clean package}) und sauberes Bündeln der Schriftressourcen im Classpath.
+    \item \textbf{Bauen \& Starten:} \texttt{mvn clean package} erzeugt \texttt{target/chat-guard-1.0-SNAPSHOT.jar} (\textbf{236,26\,KB}). Einzelstart über \texttt{spiel.bat} oder \texttt{java -jar target/chat-guard-1.0-SNAPSHOT.jar}.
+    \item \textbf{Integration in \emph{darkIT}:} \texttt{new ChatGuardMainPanel(onExitToDarkIT)}; lokale Highscore-Datei: \texttt{chat\_guard\_highscore.txt}.
+    \item \textbf{Quellcode-Umfang (LOC):} 24 Produktivdateien mit \textbf{3.535 Zeilen gesamt (3.013 reine Codezeilen)} sowie 2 Testdateien mit 838 Zeilen (714 Codezeilen) $\rightarrow$ insgesamt \textbf{4.373 Zeilen}.
+\end{itemize}
+
+\newpage
+\section{Dokumentation des KI-Einsatzes}
+\label{app:ki}
+KI-Werkzeuge wurden im Projekt unterstützend für Formulierungen, Swing-Komponenten, Code-Review, Testideen und den LaTeX-Satz genutzt. Alle Ergebnisse wurden von mir geprüft, angepasst und über Build sowie Tests verifiziert.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} Y Y Y}
+\toprule
+\textbf{Phase / Datum} & \textbf{Werkzeug \& Prompt-Thema} & \textbf{Übernommene / angepasste Ergebnisse} & \textbf{Prüfung} \\
+\midrule
+Analyse \& Prototyp (Okt./Nov. 2026) &
+Strukturierung der Use-Cases (UC-01 bis UC-06) und Zuordnung von Java-Swing-Komponenten zu eigenen UI-Skizzen. &
+Sprachliche Glättung der Use-Case- und Prototyp-Dokumentation sowie erste Layout-Vorschläge (\texttt{CardLayout}, \texttt{JDialog}, \texttt{JProgressBar}). &
+Fachlicher Abgleich mit den eigenen Handskizzen und Anpassung während der Umsetzung. \\[5pt]
+Entwicklung \& Review (Nov./Dez. 2026) &
+Unterstützung bei \texttt{UiTheme}, PCM-Synthese (\texttt{SoundPlayer}), \texttt{SheriffOverlayPanel}, Code-Review, \texttt{FeedbackDialog} und JUnit-5-Randfällen. &
+Entwürfe für prozedurale Sounds, Vektor-Overlays, Mehrfachantworten, Anzeige der richtigen Antwort im Feedback und JUnit-5-Tests. Alle Vorschläge manuell geprüft und angepasst. &
+Warnungsfreier Build (\texttt{mvn clean package}, Java 21), 22/22 grüne JUnit-5-Tests und manuelles Durchspielen aller drei Level. \\[5pt]
+Cleanup \& Doku (22.12.2026) &
+Antigravity (Google DeepMind); Bereinigung von \texttt{pom.xml}/\texttt{spiel.bat} und Erstellung der kompakten LaTeX-Gesamtdokumentation. &
+Umbenennung der JAR auf, Zusammenführung der Projektinhalte, Vorher/Nachher-Vergleich der 5 Bildpaare und LOC-Auswertung. &
+Prüfung aller Kennzahlen, Klassen, Bildpfade und Testergebnisse gegen den realen Workspace-Stand. \\
+\bottomrule
+\end{tabularx}
+\caption{Übersicht über den dokumentierten Einsatz von KI-Werkzeugen}
+\end{table}
+
+\end{document}

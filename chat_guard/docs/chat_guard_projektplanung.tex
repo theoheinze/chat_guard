@@ -1,0 +1,366 @@
+\documentclass[12pt,a4paper]{article}
+
+% -------------------------------------------------
+% Sprache und Zeichencodierung
+% -------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+
+% -------------------------------------------------
+% Serifenlose Schrift
+% -------------------------------------------------
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% -------------------------------------------------
+% Seitenlayout und Gestaltung
+% -------------------------------------------------
+\usepackage[a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% -------------------------------------------------
+% Farben
+% -------------------------------------------------
+\definecolor{dunkelblau}{HTML}{1F4E79}
+\definecolor{hellblau}{HTML}{DCEAF7}
+\definecolor{hellgrau}{HTML}{F2F2F2}
+\definecolor{dunkelgrau}{HTML}{555555}
+\definecolor{gruen}{HTML}{E2F0D9}
+\definecolor{gelb}{HTML}{FFF2CC}
+
+% -------------------------------------------------
+% Hyperlinks
+% -------------------------------------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=dunkelblau,
+    urlcolor=dunkelblau,
+    pdftitle={Persönliche Projektplanung - Chat-Guard},
+    pdfauthor={Theo Heinze}
+}
+
+% -------------------------------------------------
+% Kopf- und Fußzeile
+% -------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Persönliche Projektplanung}
+\rhead{darkIT -- Chat-Guard}
+\cfoot{Seite \thepage\ von \pageref{LastPage}}
+
+% -------------------------------------------------
+% Eigene Befehle
+% -------------------------------------------------
+\newcommand{\projektname}{Chat-Guard}
+\newcommand{\autorname}{Theo Heinze}
+\newcommand{\matrikelnummer}{1845965}
+\newcommand{\teamname}{Team 2}
+\newcommand{\semester}{3. Semester BIN}
+\newcommand{\abgabedatum}{1. November 2026}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% -------------------------------------------------
+% Dokumentbeginn
+% -------------------------------------------------
+\begin{document}
+
+% -------------------------------------------------
+% Titelseite
+% -------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+
+    {\Huge\color{dunkelblau}\textbf{Persönliche Projektplanung}\par}
+
+    \vspace{0.6cm}
+
+    {\Large Arbeitspakete, Zeitplan und Meilensteine für das Spiel:\par}
+    \vspace{0.4cm}
+    {\LARGE\textbf{\projektname}\par}
+
+    \vspace{1.5cm}
+
+    \begin{tcolorbox}[
+        colback=hellblau,
+        colframe=dunkelblau,
+        width=0.85\textwidth,
+        arc=3mm,
+        boxrule=0.8pt
+    ]
+        \centering
+        \Large
+        \textbf{Teil der Spielesammlung darkIT}
+    \end{tcolorbox}
+
+    \vfill
+
+    \begin{tabular}{rl}
+        \textbf{Name:} & \autorname \\
+        \textbf{Matrikelnummer:} & \matrikelnummer \\
+        \textbf{Team:} & \teamname \\
+        \textbf{Semester:} & \semester \\
+        \textbf{Abgabedatum:} & \abgabedatum \\
+    \end{tabular}
+
+    \vfill
+
+    {\large Angewandte Informatik -- Programmierprojekt WS 2026/27\par}
+
+\end{titlepage}
+
+\tableofcontents 
+\newpage
+
+% -------------------------------------------------
+% 1 Projekt auf einen Blick
+% -------------------------------------------------
+\section{Projekt auf einen Blick}
+
+\begin{longtable}{P{0.25\textwidth} P{0.68\textwidth}}
+\toprule
+\textbf{Aspekt} & \textbf{Planung} \\
+\midrule
+\endhead
+
+\textbf{Problem} & Kinder und Jugendliche nutzen alltäglich Messenger-Apps und soziale Netzwerke, können Cybermobbing, Phishing-Versuche, gefälschte Gewinnspiel-Links und Passwortabfragen jedoch oft nicht sicher erkennen. \\
+\textbf{Zielgruppe} & Kinder und Jugendliche von 6 bis 14 Jahren, die ein kurzes Lernspiel am PC oder Laptop spielen. \\
+\textbf{Projektziel} & Ein lauffähiges 2D-Messenger-Lernspiel in Java 21 und Swing, das als \texttt{JPanel} in die Spielesammlung \emph{darkIT} eingebunden wird. Spielerinnen und Spieler moderieren simulierte Chats, treffen begründete Entscheidungen und halten das Sicherheitsbarometer aufrecht. \\
+\textbf{Mindestumfang} & Drei Spielstufen mit ansteigendem Nachrichtentempo und mehreren parallelen Chatkanälen. Dazu gehören Chat-Moderation via 4 Reaktions-Buttons, Sicherheitsbarometer (\texttt{JProgressBar}), Punkte, Erklärungs-Pop-up bei Fehlern, Game Over bei $0\%$, freischaltbarer Internet-Sheriff als Rettungsanker bei $100\%$, Sound mit Stummschaltung, Hauptmenü mit eigenem lokalen Highscore und die Rückkehr zum \emph{darkIT}-Menü. \\
+\textbf{Zeitraum} & Geplanter Start am 02.11.2026 und bestätigte Abgabe am 22.12.2026. Feste Kapazität: ca. 14 Stunden pro Woche (insgesamt ca. 102 Stunden). Veranschlagter Aufwand: 84,1 Stunden plus 12,6 Stunden Puffer (gesamt 96,7 Stunden, ca. 5,3 Stunden Reserve). \\
+\textbf{Erfolgskriterium} & Eine Testperson kann \emph{Chat-Guard} in \emph{darkIT} ohne lange Einweisung starten, Nachrichten moderieren, bei $100\%$ den Internet-Sheriff freischalten und einsetzen, Erklärungs-Pop-ups verstehen und den eigenen Highscore im Hauptmenü sehen. Das Spiel läuft absturzsicher und kehrt sauber zum \emph{darkIT}-Menü zurück. \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% 2 Ausgangslage und Projektziel
+% -------------------------------------------------
+\section{Ausgangslage und Projektziel}
+
+\subsection{Ausgangslage}
+Die Analyse- und Designphasen des Projekts sind vollständig abgeschlossen. Es liegen sechs detaillierte Use-Cases (UC-01 bis UC-06), eine Anforderungsdefinition (FA1--FA10, NFA1--NFA7), fünf GUI-Prototyp-Screenshots sowie die geprüften UML-Klassen- und Sequenzdiagramme vor. Die technische Implementierung in Java Swing steht nun bevor. Dieser Plan beschreibt die konkreten Arbeitspakete, ihren geschätzten Aufwand und die Meilensteinkontrolle für die Implementierungsphase.
+
+\subsection{Projektziel}
+Bis zum verbindlichen Abgabetermin am 22.12.2026 entsteht das Java-21-Swing-Lernspiel \textbf{Chat-Guard} als voll integrierter Bestandteil der Spielesammlung \emph{darkIT}. Das Spiel wird als \texttt{JPanel} eingebunden; für die isolierte lokale Entwicklung dient ein eigenes \texttt{JFrame}-Testfenster. 
+
+Die Spielerinnen und Spieler bewerten im Messenger eingehende Nachrichten mit den vier Moderations-Buttons (\texttt{[Nett antworten]}, \texttt{[Aufhören!]}, \texttt{[Melden]}, \texttt{[Blockieren]}). Falsche Reaktionen pausieren den Timer und öffnen ein pädagogisches Erklärungs-Pop-up (\texttt{JDialog}). Das Sicherheitsbarometer zeigt den Zustand des Chats ($0\%$ bis $100\%$). Ein einmaliges Erreichen von $100\%$ schaltet den \emph{Internet-Sheriff} frei, der als manueller Rettungsanker in hektischen Phasen ausgelöst werden kann. Das Spiel bietet drei abgestufte Level (Level 1: Klassenchat/Mobbing, Level 2: Gamer-Klub/Phishing \& Betrug, Level 3: Kettenbriefe/Mehrkanal), Soundeffekte, einen eigenen lokalen Highscore-Speicher im Hauptmenü sowie einen geregelten Rücksprung zum Hauptmenü. GUI und Spiellogik bleiben strikt getrennt (2-Schichten-Architektur), wodurch die Logik mit JUnit 5 ohne Oberfläche getestet werden kann.
+
+% -------------------------------------------------
+% 3 Umfang und Prioritäten
+% -------------------------------------------------
+\section{Umfang und Prioritäten}
+
+Die Arbeitspakete und Funktionen sind streng nach ihrer Entwicklungs-Priorität geordnet: Zunächst werden die Kern-Mechaniken des Spiels (MVP: Messenger-Spielfeld, Nachrichten-Timer, Moderations-Buttons, Barometer, Erklärungs-Pop-ups, Game Over, Sheriff-Rettungsanker und Szenarien) umgesetzt. Anschließend folgen das Hauptmenü mit dem eigenen lokalen Highscore, die Spielanleitung und die Audio-Integration. Den Abschluss bilden die Systemintegration in \emph{darkIT} und optionale visuelle Effekte.
+
+Die Funktionen F1 bis F14 bilden den verbindlichen Mindestumfang (Muss-Kriterien). F15 ist eine optionale Erweiterung (Kann-Kriterium), die nur bei verbleibendem Zeitpuffer umgesetzt wird.
+
+\begin{longtable}{P{0.08\textwidth} P{0.27\textwidth} P{0.10\textwidth} P{0.48\textwidth}}
+\toprule
+\textbf{ID} & \textbf{Funktion} & \textbf{Prio.} & \textbf{Umfang und Ergebnis} \\
+\midrule
+\endhead
+
+F1 & Messenger-Spielfeld & Muss & Chatverlauf mit Sprechblasen und Seitenleiste für Raumauswahl anzeigen. \\
+F2 & Dynamischer Nachrichtenfluss & Muss & Eingehende Nachrichten zeitgesteuert via \texttt{javax.swing.Timer} generieren; Tempo steigt mit Spieldauer. \\
+F3 & Moderationsentscheidung & Muss & Bewertung eingehender Nachrichten durch Klick auf 4 Antwort-Buttons (\texttt{[Nett antworten]}, \texttt{[Aufhören!]}, \texttt{[Melden]}, \texttt{[Blockieren]}). \\
+F4 & Punkte, Barometer \& Timer & Muss & Punkte vergeben; Sicherheitsbarometer ($0\%$ bis $100\%$) verwalten. Fehler ziehen Punkte und Barometer ab. \\
+F5 & Erklärungs-Pop-up bei Fehlern & Muss & Bei Falschantwort das Spiel pausieren und kindgerechten Sicherheitstipp im \texttt{JDialog} anzeigen. \\
+F6 & Game Over bei $0\%$ Barometer & Muss & Bei komplett gekipptem Chatklima ($0\%$) das Spiel sofort stoppen und Game-Over-Screen anzeigen. \\
+F7 & Internet-Sheriff (Rettungsanker) & Muss & Bei $100\%$ Barometer die Sheriff-Funktion freischalten. Bei manuellem Klick Chat pausieren, Bedrohungen bereinigen und Barometer anheben. \\
+F8 & Drei abgestufte Szenarien & Muss & Level 1 (Klassenchat), Level 2 (Gamer-Klub) und Level 3 (Kettenbriefe \& Mehrkanal) mit steigenden Anforderungen. \\
+F9 & Hauptmenü \& lokaler Highscore & Muss & Neue Runde starten, den eigenen lokalen Highscore vor Spielstart anzeigen und Zugang zu den Regeln bieten. \\
+F10 & Ergebnis \& Highscore-Speicher & Muss & Endergebnis mit Sternen anzeigen und neue persönliche Rekorde lokal dauerhaft speichern. \\
+F11 & Regeln \& Anleitung & Muss & Verhaltensregeln, Moderations-Buttons, Barometer und Sheriff-Mechanik verständlich erklären. \\
+F12 & Sound \& Stummschaltung & Muss & Reaktionen, Warnungen, Fanfaren und Game Over vertonen. Sound stummschaltbar. \\
+F13 & Ergonomische Bedienung & Muss & Mausklick- und Tastaturbedienung. Klare Text- und Symbol-Rückmeldungen unabhängig von Farben. \\
+F14 & Integration \& Neustart & Muss & Mehrfach aus \emph{darkIT} startbar. Nach Durchlauf sauber zum Hauptmenü zurückkehren und frisch initialisieren. \\
+F15 & Visuelle Chat-Effekte & Kann & Partikel- oder Animationseffekte bei Sheriff-Einsatz oder Rekord (nur bei Reserve $\ge 2,0$ Std.). \\
+
+\bottomrule
+\end{longtable}
+
+\subsection{Nichtfunktionale Ziele und Abgrenzung}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Ergonomie \& Usability:} Die Benutzeroberfläche bleibt auch für Kinder (6 bis 14 Jahre) mit großen Schaltflächen, hohen Kontrasten und gut lesbaren Schriften leicht verständlich.
+    \item \textbf{Performance \& Latenz:} Eingaben und Klicks werden in unter 100\,ms verarbeitet. Das Rendering der Chatverläufe erfolgt flüssig.
+    \item \textbf{Robustheit \& Absturzsicherheit:} Fehler bei Audio-Dateien oder fehlenden Highscore-Dateien dürfen die Anwendung nicht zum Absturz bringen. Schnelle Mehrfachklicks werden abgefangen.
+    \item \textbf{Abgrenzung (Nicht-Ziele):} Online-Multiplayer, externe Datenbanken, Online-Highscore-Server, Cloud-Synchronisation, echte Chat-Anbindungen oder Smartphone-Portierungen gehören ausdrücklich nicht zum Projektumfang.
+\end{itemize}
+
+% -------------------------------------------------
+% 4 Rahmenbedingungen
+% -------------------------------------------------
+\section{Rahmenbedingungen}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Zeitbudget:} Abgabefrist ist der 22.12.2026. Es stehen ca. 7 volle Arbeitswochen zur Verfügung. Bei einem wöchentlichen Pensum von 14 Stunden ergibt sich ein gesamtes Zeitbudget von ca. 102 Stunden.
+    \item \textbf{Technologiestack:} Java 21 LTS als Programmiersprache, Java Swing für die grafische Benutzeroberfläche, \texttt{javax.swing.Timer} für die Temposteuerung, Standard Java Sound API für Audiodateien und JUnit 5 für automatisierte Unittests der Logikschicht.
+    \item \textbf{Architektur:} Strikte 2-Schichten-Architektur: Trennung des \texttt{chat\_guard.gui}-Pakets vom \texttt{chat\_guard.logic}-Paket mittels Observer-Pattern (\texttt{ChatGameEventListener}).
+    \item \textbf{Medien \& Lizenzen:} Sämtliche verwendeten Grafiken, Icons und Soundeffekte stammen aus frei nutzbaren Quellen (Creative Commons / Public Domain) oder werden selbst erstellt. Alle Urheber- und Lizenzangaben werden im Medienverzeichnis erfasst.
+    \item \textbf{Vorgaben des Moduls:} Integration in die Spielesammlung \emph{darkIT} als \texttt{JPanel}, maximale Dateigröße der abgabebereiten JAR von 100\,MB, eigenständiger Quellcode-Umfang von mindestens 1.000 Zeilen sauber strukturiertem Java-Code sowie Dokumentation des KI-Einsatzes.
+\end{itemize}
+
+% -------------------------------------------------
+% 5 Arbeitspakete und Aufwand
+% -------------------------------------------------
+\section{Arbeitspakete und Aufwand}
+
+Die Aufwandsschätzung erfolgt nach der Drei-Punkt-Methode mit der Formel:
+\[ E = \frac{O + 4M + P}{6} \]
+Dabei ist $O$ der optimistische, $M$ der wahrscheinlichste und $P$ der pessimistische Aufwand in Stunden.
+
+\begin{longtable}{P{0.06\textwidth} P{0.48\textwidth} P{0.22\textwidth} P{0.14\textwidth}}
+\toprule
+\textbf{AP} & \textbf{Arbeitspaket und Ergebnis} & \textbf{O / M / P / E (h)} & \textbf{Vorgänger} \\
+\midrule
+\endhead
+
+AP1 & Repository, \texttt{JFrame}-Testfenster und JUnit-5-Projektstruktur einrichten. & 2 / 3 / 5 / 3,2 & keine \\
+AP2 & Lizenzfreie Grafiken (Sprechblasen, Sheriff-Icon) und WAV-Sounds auswählen \& Quellen erfassen. & 2 / 3 / 5 / 3,2 & keine \\
+AP3 & Datenmodell \& Entitäten (\texttt{ChatMessage}, \texttt{ChatRoom}, \texttt{ResponseType}, \texttt{ScenarioLoader}) umsetzen. & 3 / 5 / 8 / 5,2 & AP1 \\
+AP4 & Spiellogik-Engine (\texttt{ChatGameEngine}, \texttt{SecurityEvaluator}, Timer \& Barometer) implementieren. & 5 / 8 / 13 / 8,3 & AP3 \\
+AP5 & Spiellogik, Barometer-Grenzen \& Sheriff-Freischaltung mit JUnit 5 abtesten. & 3 / 5 / 8 / 5,2 & AP4 \\
+AP6 & Swing-GUI-Grundgerüst \& Layouts (\texttt{ChatGuardWindow}, \texttt{MainMenuPanel} mit eigenem Highscore) erstellen. & 3 / 5 / 8 / 5,2 & AP1 \\
+AP7 & Messenger-Spielfeld (\texttt{ChatGamePanel}, \texttt{MessageBubblePanel}, \texttt{StatusBarPanel}) gestalten. & 4 / 7 / 12 / 7,3 & AP3, AP6 \\
+AP8 & Interaktionssteuerung \& Anbindung via Observer-Pattern (\texttt{ChatGameEventListener}) umsetzen. & 4 / 7 / 12 / 7,3 & AP4, AP5, AP7 \\
+AP9 & Erklärungs-Pop-up (\texttt{FeedbackDialog}) \& Rettungsanker \texttt{[Internet-Sheriff]} einbinden. & 3 / 5 / 9 / 5,3 & AP7, AP8 \\
+AP10 & Sound-Player (\texttt{SoundPlayer}) für Reaktionen, Fanfaren \& Stummschaltung integrieren. & 2 / 3 / 6 / 3,3 & AP2, AP8 \\
+AP11 & Highscore-Verwaltung (\texttt{HighscoreManager}, lokaler Speicher) \& Ergebnisansichten erstellen. & 3 / 5 / 9 / 5,3 & AP6, AP8 \\
+AP12 & Chat-Szenarien für Level 1--3 konfigurieren und Tempo-Balancierung testen. & 3 / 5 / 8 / 5,2 & AP7 bis AP9 \\
+AP13 & Integration als \texttt{JPanel} in \emph{darkIT}, Gruppen-Look-and-Feel \& Rückkehr testen. & 3 / 6 / 11 / 6,3 & AP6, AP8, AP11 \\
+AP14 & Systemtests, Usability-Prüfung mit Testperson \& Fehlerbehebung durchführen. & 4 / 6 / 10 / 6,3 & AP9 bis AP13 \\
+AP15 & Projektdokumentation, Javadoc, Anleitung \& KI-Protokoll fertigstellen. & 3 / 5 / 8 / 5,2 & laufend, nach AP14 \\
+AP16 & Ausführbare JAR (< 100\,MB) erstellen, in \emph{darkIT} testen \& Abgabe-ZIP bündeln. & 1 / 2 / 4 / 2,2 & AP14, AP15 \\
+
+\midrule
+\multicolumn{2}{r}{\textbf{Summe der erwarteten Aufwände:}} & \multicolumn{2}{l}{\textbf{84,1 Std.}} \\
+\multicolumn{2}{r}{\textbf{Zeitpuffer (ca. 15 \%):}} & \multicolumn{2}{l}{\textbf{12,6 Std.}} \\
+\multicolumn{2}{r}{\textbf{Geplant insgesamt:}} & \multicolumn{2}{l}{\textbf{96,7 Std.}} \\
+\bottomrule
+\end{longtable}
+
+Bei einer wöchentlichen Kapazität von 14 Stunden stehen bis zur Abgabe ca. 102 Stunden zur Verfügung. Der Plan veranschlagt 96,7 Stunden inklusive Puffer, sodass rund 5,3 Stunden reine Zusatzreserve verbleiben. Die optionalen Effekte (F15) benötigen 2,0 Stunden und werden nur nach erfolgreichem Test aller Muss-Funktionen umgesetzt.
+
+% -------------------------------------------------
+% 6 Zeitplan und Meilensteine
+% -------------------------------------------------
+\section{Zeitplan und Meilensteine}
+
+Der Entwicklungszeitraum erstreckt sich vom 02.11.2026 bis zum 22.12.2026. Der Zeitplan ist in 8 Kalenderwochen gegliedert. Jeder Meilenstein besitzt ein festes Datum und ein klares Überprüfungskriterium.
+
+\begin{longtable}{P{0.08\textwidth} P{0.18\textwidth} P{0.50\textwidth} P{0.16\textwidth}}
+\toprule
+\textbf{Woche} & \textbf{Zeitraum} & \textbf{Schwerpunkt \& Arbeitspakete} & \textbf{Meilenstein} \\
+\midrule
+\endhead
+
+W1 & 02.11. -- 08.11. & Setup, Datenmodell \& JUnit-Testumgebung (AP1, AP2, AP3). & -- \\
+W2 & 09.11. -- 15.11. & Spiellogik-Engine, Timer, Barometer \& Logiktests (AP4, AP5). & M1 (15.11.) \\
+W3 & 16.11. -- 22.11. & Swing-GUI-Struktur, Messenger-Spielfeld \& Observer-Pattern (AP6, AP7, AP8). & -- \\
+W4 & 23.11. -- 29.11. & Erklärungs-Pop-up \& Sheriff-Rettungsanker (AP9). & M2 (29.11.) \\
+W5 & 30.11. -- 06.12. & Sound-Player, lokaler Highscore-Speicher \& Szenarien (AP10, AP11, AP12). & M3 (06.12.) \\
+W6 & 07.12. -- 13.12. & Integration als \texttt{JPanel} in \emph{darkIT} \& GUI-Feinschliff (AP13). & M4 (13.12.) \\
+W7 & 14.12. -- 20.12. & Systemtests, Testperson-Prüfung \& Dokumentations-Abschluss (AP14, AP15). & M5 (20.12.) \\
+W8 & 21.12. -- 22.12. & JAR-Erstellung, Paketierung \& finale Abgabe in Moodle (AP16). & M6 (22.12.) \\
+
+\bottomrule
+\end{longtable}
+
+\subsection{Meilensteinedefinition}
+\begin{longtable}{P{0.08\textwidth} P{0.15\textwidth} P{0.55\textwidth} P{0.14\textwidth}}
+\toprule
+\textbf{MS} & \textbf{Datum} & \textbf{Ergebnis und Kriterium} & \textbf{Pakete} \\
+\midrule
+\endhead
+
+M1 & 15.11.2026 & Spiellogik-Engine läuft ohne GUI; Punkte, Barometer und Unittests sind erfolgreich. & AP1--AP5 \\
+M2 & 29.11.2026 & GUI und Logik sind verbunden; Nachrichten fließen ins Chatfenster, Erklärungs-Pop-ups erscheinen. & AP6--AP9 \\
+M3 & 06.12.2026 & Alle Muss-Funktionen einschließlich Sound, Erklärungs-Pop-ups und lokaler Highscore-Speicherung laufen stabil. & AP10--AP12 \\
+M4 & 13.12.2026 & \emph{Chat-Guard} ist als \texttt{JPanel} fehlerfrei in \emph{darkIT} integriert und folgt dem Gruppen-Look-and-Feel. & AP12--AP13 \\
+M5 & 20.12.2026 & Alle manuellen Systemtests sind bestanden, eine Testperson hat das Spiel ausprobiert und die Dokumentation steht bereit. & AP14--AP15 \\
+M6 & 22.12.2026 & Abgabefertige JAR, Quellcode, Diagramme und KI-Protokoll sind fristgerecht in Moodle hochgeladen. & AP16 \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% 7 Risiken
+% -------------------------------------------------
+\section{Risiken}
+
+\begin{longtable}{P{0.28\textwidth} P{0.10\textwidth} P{0.10\textwidth} P{0.42\textwidth}}
+\toprule
+\textbf{Risiko} & \textbf{Eintritt} & \textbf{Wirkung} & \textbf{Gegenmaßnahme} \\
+\midrule
+\endhead
+
+Zeitmangel durch andere Module / Prüfungen im Dezember & Mittel & Hoch & Strikte Priorisierung der Muss-Funktionen; Feature-Stopp ab 13.12.; Zeitpuffer am Ende schützen. \\
+Verspätete Bereitstellung der \emph{darkIT}-Schnittstelle & Mittel & Hoch & Spiel von Beginn an als isoliertes \texttt{JPanel} bauen; bis zur Integration im eigenen \texttt{JFrame} testen. \\
+Inkompatibilität von GUI-Timer und Spiellogik & Mittel & Mittel & Keine eigenen Threads nutzen; zentralen \texttt{javax.swing.Timer} verwenden und früh in W2/W4 testen. \\
+Audio-Abspielfehler auf einzelnen Betriebssystemen & Mittel & Niedrig & Standard Java Sound API (\texttt{.wav}) nutzen; Fehler mit \texttt{try-catch} abfangen, damit Spiel stumm weiterläuft. \\
+Highscore-Datei beschädigt oder nicht schreibbar & Niedrig & Mittel & Dateizugriffe kapseln; fehlende Datei neu anlegen und ohne Absturz fortfahren. \\
+Schwierigkeitsgrad / Nachrichtentempo zu hoch für Kinder & Mittel & Mittel & Timer- und Auswertungs-Parameter zentral in Konfigurationsklasse halten und mit Testperson balancieren. \\
+Urheberrecht von Bildern oder Soundmaterial unklar & Niedrig & Mittel & Ausschließlich frei nutzbare/Creative-Commons-Medien verwenden und Lizenzen im Medienverzeichnis dokumentieren. \\
+\emph{Chat-Guard} belegt zu viel Arbeitsspeicher in \emph{darkIT} & Niedrig & Hoch & \texttt{Timer} beim Schließen des Panels stoppen; Ressourcen-Freigabe explizit testen. \\
+
+\bottomrule
+\end{longtable}
+
+\newpage
+
+% -------------------------------------------------
+% 8 Testplanung
+% -------------------------------------------------
+\section{Testplanung}
+
+Die Spiellogik wird automatisiert mit JUnit 5 geprüft. Die Benutzeroberfläche und die Gesamtabläufe werden nach jedem integrierten Arbeitspaket manuell getestet. Vor dem Meilenstein M5 führt eine Testperson das Spiel ohne Einweisung durch.
+
+\begin{longtable}{P{0.08\textwidth} P{0.22\textwidth} P{0.32\textwidth} P{0.28\textwidth}}
+\toprule
+\textbf{ID} & \textbf{Funktion} & \textbf{Ablauf} & \textbf{Erwartetes Ergebnis} \\
+\midrule
+\endhead
+
+T1 & Cybermobbing moderieren & Mobbing-Nachricht im Klassenchat erhalten $\rightarrow$ Klick auf \texttt{[Melden]} oder \texttt{[Aufhören!]}. & Nachricht wird bereinigt, Positiv-Sound ertönt, Score +150, Barometer steigt. \\
+T2 & Phishing/Betrug abwehren & Passwortabfrage / Fake-Link erhalten $\rightarrow$ Klick auf \texttt{[Blockieren]} oder \texttt{[Melden]}. & Angriff wird abgewehrt, Punkte steigen, keine vertraulichen Daten verloren. \\
+T3 & Erklärungs-Pop-up bei Fehler & Gefährliche Nachricht erhalten $\rightarrow$ Klick auf \texttt{[Nett antworten]}. & Spiel-Timer pausiert, Barometer sinkt, Warn-Sound ertönt, \texttt{FeedbackDialog} erklärt das Risiko. \\
+T4 & Game Over bei $0\%$ Barometer & Barometer durch wiederholte Fehler oder Timeouts auf $0\%$ sinken lassen. & Spiel stoppt sofort, Game-Over-Screen mit Ursachenanalyse erscheint. \\
+T5 & Internet-Sheriff als Rettungsanker & Barometer durch gute Entscheidungen einmalig auf $100\%$ bringen $\rightarrow$ Sheriff-Knopf klickbar. & Sheriff-Animation startet, Chat pausiert kurz, Bedrohungen werden entfernt, Barometer steigt. \\
+T6 & Pause, Ton \& Steuerung & Pause-Button und Ton-Schalter während des Spiels betätigen. & Timer hält an; Sound schaltet stumm. Alle Aktionen sind auch per Tastatur bedienbar. \\
+T7 & Highscore-Speicherung & Level erfolgreich beenden. & Neuer persönlicher Rekord wird im Hauptmenü hervorgehoben und lokal gespeichert. \\
+T8 & Fehlende Highscore-Datei & Spiel ohne vorhandene Highscore-Datei aufrufen. & Spiel startet fehlerfrei mit Highscore 0. \\
+T9 & Stufen- und Tempo-Balancierung & Level 1, 2 und 3 nacheinander durchspielen. & Nachrichtentempo und Kananzahl steigen spürbar, bleiben aber spielbar. \\
+T10 & \emph{darkIT}-Integration & \emph{Chat-Guard} 5-mal aus \emph{darkIT} aufrufen und beenden. & Jedes Mal frischer Spielzustand, saubere Rückkehr zum Hauptmenü, kein Arbeitsspeicherleck. \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% 9 Dokumentation und Abgabe
+% -------------------------------------------------
+\section{Dokumentation und Abgabe}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Quellcode:} Saubere Paketstruktur (\texttt{chat\_guard.gui} und \texttt{chat\_guard.logic}). Öffentliche Klassen und Methoden erhalten Javadoc. Commits in Git erfolgen nach jedem Arbeitspaket.
+    \item \textbf{Tests:} Automatische JUnit-5-Tests für die Logikschicht sowie ein manuelles Testprotokoll (T1--T10).
+    \item \textbf{Projektdokumentation:} Zusammenführung von Use-Case-Dokumentation, GUI-Prototyp-Spezifikation, UML-Diagrammen und dieser Projektplanung.
+    \item \textbf{Mediennachweis:} Lückenlose Dokumentation aller verwendeten Bilder, Icons und Sounds mit Lizenznachweisen.
+    \item \textbf{KI-Protokoll:} Jede Nutzung von KI-Werkzeugen wird mit Datum, Prompt, übernommenen Anpassungen und eigener Prüfung im KI-Protokoll festgehalten.
+    \item \textbf{Abgabe:} Komprimierte ZIP-Datei in Moodle vor dem 22.12.2026. Bündelung von executable JAR, Quellcode, Projektdokumenten, Diagrammen und KI-Protokoll.
+\end{itemize}
+
+\end{document}

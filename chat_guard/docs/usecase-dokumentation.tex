@@ -1,0 +1,524 @@
+\documentclass[12pt,a4paper]{article}
+
+% -------------------------------------------------
+% Sprache und Zeichencodierung
+% -------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+
+% -------------------------------------------------
+% Serifenlose Schrift
+% -------------------------------------------------
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% -------------------------------------------------
+% Seitenlayout und Gestaltung
+% -------------------------------------------------
+\usepackage[a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% -------------------------------------------------
+% Farben
+% -------------------------------------------------
+\definecolor{dunkelblau}{HTML}{1F4E79}
+\definecolor{hellblau}{HTML}{DCEAF7}
+\definecolor{hellgrau}{HTML}{F2F2F2}
+\definecolor{dunkelgrau}{HTML}{555555}
+\definecolor{gruen}{HTML}{E2F0D9}
+\definecolor{gelb}{HTML}{FFF2CC}
+
+% -------------------------------------------------
+% Hyperlinks
+% -------------------------------------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=dunkelblau,
+    urlcolor=dunkelblau,
+    pdftitle={Use-Case-Dokumentation - Chat-Guard},
+    pdfauthor={Theo Heinze}
+}
+
+% -------------------------------------------------
+% Kopf- und Fußzeile
+% -------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Use-Case-Dokumentation}
+\rhead{darkIT -- Chat-Guard}
+\cfoot{Seite \thepage\ von \pageref{LastPage}}
+
+% -------------------------------------------------
+% Eigene Befehle
+% -------------------------------------------------
+\newcommand{\projektname}{Chat-Guard}
+\newcommand{\autorname}{Theo Heinze}
+\newcommand{\matrikelnummer}{1845965}
+\newcommand{\teamname}{2}
+\newcommand{\semester}{3. Semester BIN}
+\newcommand{\abgabedatum}{18. Oktober 2026}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% -------------------------------------------------
+% Dokumentbeginn
+% -------------------------------------------------
+\begin{document}
+
+% -------------------------------------------------
+% Titelseite
+% -------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\Huge\color{dunkelblau}\textbf{Use-Case-Dokumentation}\par}
+
+    \vspace{0.8cm}
+
+    {\LARGE für das Spiel: \textbf{\projektname}\par}
+
+    \vspace{2cm}
+
+    \begin{tcolorbox}[
+        colback=hellblau,
+        colframe=dunkelblau,
+        width=0.85\textwidth,
+        arc=3mm,
+        boxrule=0.8pt
+    ]
+        \centering
+        \Large
+        \textbf{Teil der Spielesammlung darkIT}
+    \end{tcolorbox}
+
+    \vfill
+
+    \begin{tabular}{rl}
+        \textbf{Name:} & \autorname \\
+        \textbf{Matrikelnummer:} & \matrikelnummer \\
+        \textbf{Team:} & \teamname \\
+        \textbf{Semester:} & \semester \\
+        \textbf{Abgabedatum:} & \abgabedatum \\
+    \end{tabular}
+
+    \vfill
+
+    {\large Angewandte Informatik -- Programmierprojekt WS26/27\par}
+
+\end{titlepage}
+
+\tableofcontents 
+\newpage
+
+% -------------------------------------------------
+% Projektübersicht
+% -------------------------------------------------
+\section{Projektübersicht}
+
+\subsection{Kurzbeschreibung des Spiels}
+\begin{tcolorbox}[colback=hellgrau, colframe=gray!60]
+\textbf{Chat-Guard} ist eine interaktive Chat-Simulation für Kinder und Jugendliche im Alter von 6 bis 14 Jahren. Als Moderatoren einer virtuellen Schüler-Messenger-Gruppe lernen die Spieler spielerisch, Risiken wie Cybermobbing, Phishing, ungewollte Datenpreisgabe und gefälschte Links zu erkennen. Durch die Auswahl geeigneter Handlungsoptionen halten sie das Sicherheits- und Stimmungs-Barometer der Gruppe im grünen Bereich. \\
+\\
+Diese Dokumentation wurde mithilfe von KI überarbeitet.
+\end{tcolorbox}
+
+\subsection{Spielziel}
+\begin{tcolorbox}[colback=hellgrau, colframe=gray!60]
+Die Spieler müssen eingehende Chat-Nachrichten korrekt bewerten und moderieren, um das Sicherheitsbarometer der Chat-Gruppe bis zum Ende des Levels über der kritischen Grenze zu halten und eine hohe Punktzahl zu erreichen.
+\end{tcolorbox}
+
+\subsection{Beteiligte Akteure}
+\begin{longtable}{P{0.25\textwidth} P{0.65\textwidth}} 
+\toprule 
+\textbf{Akteur} & \textbf{Beschreibung} \\ 
+\midrule 
+\endhead
+
+Spielerin/Spieler & Kind/Jugendlicher, das/der das Spiel bedient und Entscheidungen trifft. \\
+Computersystem & Das Spielprogramm, das den Chatverlauf simuliert und Aktionen auswertet. \\
+Internet-Sheriff & Digitaler Notfall-Assistent (Überraschungsfunktion), der nach Erreichen von 100\% Barometer als freigeschalteter Rettungsanker dient. \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Use-Case-Übersicht
+% -------------------------------------------------
+\section{Use-Case-Übersicht}
+
+\begin{longtable}{P{0.12\textwidth} P{0.30\textwidth} P{0.23\textwidth} P{0.23\textwidth}} 
+\toprule 
+\textbf{ID} & \textbf{Name} & \textbf{Hauptakteur} & \textbf{Ziel} \\ 
+\midrule 
+\endhead
+
+UC-01 & Level auswählen \& starten & Spielerin/Spieler & Ein gewähltes Level beginnen \\
+UC-02 & Chat-Nachricht bewerten & Spielerin/Spieler & Angemessen auf eine Nachricht reagieren \\
+UC-03 & Internet-Sheriff rufen & Spielerin/Spieler & Notfall-Hilfe aktivieren \\
+UC-04 & Lern-Feedback anzeigen & Computersystem & Erklärungs-Pop-up bei Fehlentscheidung zeigen \\
+UC-05 & Level-Ergebnis anzeigen & Computersystem & Spielergebnis \& Feedback darstellen \\
+UC-06 & Spiel pausieren / beenden & Spielerin/Spieler & Zurück zur Spielesammlung kehren \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Beziehungen
+% -------------------------------------------------
+\section{Beziehungen zwischen Use-Cases}
+
+\begin{longtable}{P{0.18\textwidth} P{0.22\textwidth} P{0.20\textwidth} P{0.30\textwidth}} 
+\toprule 
+\textbf{Use-Case} & \textbf{Beziehung} & \textbf{Ziel-Use-Case} & \textbf{Beschreibung} \\ 
+\midrule 
+\endhead
+
+UC-02 & enthält (include) & UC-04 & Falsche Nachrichtenbewertung löst automatisch das Erklärungs-Pop-up aus. \\
+UC-02 & enthält (include) & UC-05 & Fällt das Barometer durch Fehlbewertung auf 0\%, wird Game Over ausgelöst; bei Erfolg wird der Highscore geprüft. \\
+UC-03 & erweitert (extend) & UC-02 & Der Rettungsanker kann bei aktiver Freischaltung manuell zur Entlastung ausgelöst werden. \\
+UC-01 & geht voraus & UC-02 & Das Auswählen eines Levels zeigt den Highscore und schaltet die Moderation frei. \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Detaillierte Use-Cases
+% -------------------------------------------------
+\section{Detaillierte Use-Cases}
+
+\subsection{UC-01 -- Level auswählen \& starten}
+
+\begin{tcolorbox}[colback=hellblau, colframe=dunkelblau, title=\textbf{Kurzbeschreibung}] 
+Die Spielerin oder der Spieler sieht im Hauptmenü den bisherigen Highscore, wählt einen von drei Schwierigkeitsgraden bzw. Leveln aus und startet die Chat-Simulation.
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}} 
+\toprule \textbf{Merkmal} & \textbf{Beschreibung} \\ \midrule \endhead
+
+ID & UC-01 \\
+Name & Level auswählen \& starten \\
+Hauptakteur & Spielerin/Spieler \\
+Ziel & Das Spiel mit einem spezifischen Thema/Schwierigkeitsgrad starten. \\
+Priorität & Hoch \\
+Auslöser & Klick auf eine Level-Schaltfläche im Hauptmenü. \\
+Vorbedingungen & Das Hauptmenü des Spiels wird angezeigt. \\
+Nachbedingungen bei Erfolg & Das Chat-Fenster öffnet sich und die ersten Nachrichten treffen ein. \\
+Nachbedingungen bei Fehler & Das Hauptmenü bleibt aktiv; eine Fehlermeldung wird gezeigt. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+\begin{enumerate}[leftmargin=*]
+    \item Die Spielerin oder der Spieler wählt ein Level.
+    \item Das System lädt die passenden Chat-Szenarien und setzt das Sicherheitsbarometer auf Standard und den Punktestand auf 0.
+    \item Das System öffnet die Messenger-Oberfläche und startet den Timer für eingehende Nachrichten.
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}} 
+\toprule \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\ \midrule \endhead
+
+2a & Szenario-Datei beschädigt/nicht lesbar: System zeigt Warnung und kehrt zum Menü zurück. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Akzeptanzkriterien}
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}} 
+\toprule \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\ \midrule \endhead
+
+A-01 & Die drei Spielstufen lassen sich individuell auswählen. & Ja \\
+A-02 & Der Sicherheitsbalken startet zurückgesetzt. & Ja \\
+
+\bottomrule
+\end{longtable}
+
+\newpage
+
+\subsection{UC-02 -- Chat-Nachricht bewerten}
+
+\begin{tcolorbox}[colback=hellblau, colframe=dunkelblau, title=\textbf{Kurzbeschreibung}] 
+Der Spieler liest eine im Chatverlauf eingehende Nachricht (z.\,B. Beleidigung, Phishing, Fake-Link oder Betrug) und wählt eine von 4 Moderations-Schaltflächen ([Nett antworten], [Aufhören!], [Melden], [Blockieren]).
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}} 
+\toprule \textbf{Merkmal} & \textbf{Beschreibung} \\ \midrule \endhead
+
+ID & UC-02 \\
+Name & Chat-Nachricht bewerten \\
+Hauptakteur & Spielerin/Spieler \\
+Ziel & Gefahren, Betrug oder Fehlverhalten im Chat korrekt behandeln. \\
+Priorität & Hoch \\
+Auslöser & Eine neue Nachricht erscheint im Chatverlauf. \\
+Vorbedingungen & Ein Level ist aktiv und eine ungeklärte Nachricht wird angezeigt. \\
+Nachbedingungen bei Erfolg & Punkte werden gutgeschrieben, Sicherheitsbalken steigt/bleibt stabil. Bei 100\% Barometer wird der Internet-Sheriff freigeschaltet. \\
+Nachbedingungen bei Fehler & Sicherheitsbalken sinkt, negatives Feedback wird eingeblendet. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+\begin{enumerate}[leftmargin=*]
+    \item Das System zeigt eine neue Nachricht an (z.\,B. \emph{„Gib mir dein Passwort für V-Bucks!“}).
+    \item Der Spieler analysiert den Text und klickt auf eine Antwort-Schaltfläche (z.\,B. \emph{[Melden]}).
+    \item Das System prüft die Richtigkeit, spielt einen Soundeffekt ab und aktualisiert den Sicherheits-Score.
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}} 
+\toprule \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\ \midrule \endhead
+
+2a & Der Spieler wählt eine falsche Reaktion: Das Barometer sinkt und ein Warn-Sound ertönt. \\
+2b & Zeit läuft ab ohne Eingabe: Das System wertet dies als verpasste Chance und zieht Punkte ab. \\
+
+\bottomrule
+\end{longtable}
+
+\newpage
+
+\subsection{UC-03 -- Internet-Sheriff rufen (Rettungsanker)}
+
+\begin{tcolorbox}[colback=hellblau, colframe=dunkelblau, title=\textbf{Kurzbeschreibung}] 
+Sobald der Spieler das Sicherheitsbarometer durch gute Moderation einmalig auf 100\% gebracht hat, wird der „Internet-Sheriff“-Knopf freigeschaltet. Der Spieler kann diesen Notfall-Assistenten im weiteren Spielverlauf manuell als Rettungsanker auslösen, wenn die Nachrichten zu schnell einbrechen.
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}} 
+\toprule \textbf{Merkmal} & \textbf{Beschreibung} \\ \midrule \endhead
+
+ID & UC-03 \\
+Name & Internet-Sheriff rufen (Rettungsanker) \\
+Hauptakteur & Spielerin/Spieler \\
+Ziel & Einen drohenden Spielverlust bei hohem Nachrichtentempo abwenden. \\
+Priorität & Mittel \\
+Auslöser & Manueller Klick der Spielerin / des Spielers auf die freigeschaltete Schaltfläche [Internet-Sheriff]. \\
+Vorbedingungen & Das Sicherheitsbarometer wurde im aktuellen Level bereits einmalig auf 100\% gebracht (Schaltfläche ist aktiv) und der Rettungsanker wurde noch nicht verbraucht. \\
+Nachbedingungen bei Erfolg & Der Chat wird kurz eingefroren, störende Nachrichten werden automatisch entfernt und das Barometer wird auf einen sicheren Wert stabilisiert. \\
+Nachbedingungen bei Fehler & Der Knopf bleibt inaktiv, solange die 100\% Barometer nicht erreicht wurden. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+\begin{enumerate}[leftmargin=*]
+    \item Der Spieler erkennt, dass das Nachrichtentempo zu hoch wird und droht, die Kontrolle zu verlieren.
+    \item Der Spieler klickt auf die zuvor erarbeitete und nun aktive Schaltfläche [Internet-Sheriff].
+    \item Das System spielt einen Sound ab, betritt den Chat als Hilfs-Avatar, bündelt alle aktuellen Bedrohungen und sperrt die Verursacher.
+    \item Das Sicherheitsbarometer wird stabilisiert und der Rettungsanker gilt für den Rest des Levels als verbraucht.
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}} 
+\toprule \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\ \midrule \endhead
+
+2a & \textbf{Schaltfläche noch inaktiv (Barometer < 100\%):} Der Klick wird ignoriert; ein Hinweis-Tooltip informiert, dass erst 100\% Barometer erreicht werden müssen. \\
+2b & \textbf{Rettungsanker bereits verbraucht:} Der Knopf ist ausgegraut und lässt sich im selben Level kein zweites Mal auslösen. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Akzeptanzkriterien}
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}} 
+\toprule \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\ \midrule \endhead
+
+A-01 & Der Rettungsanker wird erst nach einmaligem Erreichen von 100\% Barometer aktiv. & Ja \\
+A-02 & Klick auf den aktiven Knopf pausiert den Chat, entfernt Bedrohungen und hebt das Barometer an. & Ja \\
+A-03 & Die Hilfsfunktion ist auf genau einen Einsatz pro Level-Durchlauf beschränkt. & Ja \\
+
+\bottomrule
+\end{longtable}
+
+\subsection{UC-04 -- Lern-Feedback anzeigen}
+
+\begin{tcolorbox}[colback=hellblau, colframe=dunkelblau, title=\textbf{Kurzbeschreibung}] 
+Bei einer Fehlentscheidung des Spielers pausiert das System kurz das Geschehen und zeigt ein kindgerechtes Pop-up-Fenster mit einer pädagogischen Erklärung zur Cyber-Sicherheit.
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}} 
+\toprule \textbf{Merkmal} & \textbf{Beschreibung} \\ \midrule \endhead
+
+ID & UC-04 \\
+Name & Lern-Feedback anzeigen \\
+Hauptakteur & Computersystem \\
+Ziel & Dem Spieler den Grund der Fehlentscheidung erklären und Lerneffekt sichern. \\
+Priorität & Hoch \\
+Auslöser & Ausführen einer falschen Moderationsaktion in UC-02. \\
+Vorbedingungen & Eine falsche Option wurde angeklickt. \\
+Nachbedingungen bei Erfolg & Der Spieler bestätigt das Pop-up und setzt das Spiel mit verringertem Barometer fort. \\
+Nachbedingungen bei Fehler & Das Pop-up verbleibt auf dem Bildschirm, bis die Bestätigung erfolgt. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+\begin{enumerate}[leftmargin=*]
+    \item Der Spieler wählt in UC-02 eine unpassende oder gefährliche Reaktionsoption.
+    \item Das System pausiert den Nachrichtentimer und öffnet ein Feedback-Dialogfenster.
+    \item Das Fenster erklärt in kinderfreundlicher Sprache, welche Gefahr bestand (z.B. Passwort-Diebstahl, Abo-Falle) und wie man richtig reagiert.
+    \item Der Spieler liest die Erklärung und klickt auf [Verstanden \& Weiter].
+    \item Das Pop-up schließt sich und das Spiel wird fortgesetzt.
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}} 
+\toprule \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\ \midrule \endhead
+
+4a & \textbf{Mehrfachklicks während der Pause:} Das System ignoriert weitere Tastenklicks, solange das Pop-up angezeigt wird, um Fehlfunktionen zu vermeiden. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Akzeptanzkriterien}
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}} 
+\toprule \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\ \midrule \endhead
+
+A-01 & Bei jeder Fehlentscheidung öffnet sich das Erklärungs-Pop-up und pausiert den Timer. & Ja \\
+A-02 & Erst nach Bestätigung von [Verstanden \& Weiter] läuft das Spiel weiter. & Ja \\
+
+\bottomrule
+\end{longtable}
+
+\subsection{UC-05 -- Level-Ergebnis \& Highscore}
+
+\begin{tcolorbox}[colback=hellblau, colframe=dunkelblau, title=\textbf{Kurzbeschreibung}] 
+Zeigt das Endergebnis eines Levels an -- entweder als Erfolgsauswertung inklusive Highscore-Prüfung nach Abschluss aller Nachrichten oder als Game Over, wenn das Sicherheitsbarometer auf 0\% fällt.
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}} 
+\toprule \textbf{Merkmal} & \textbf{Beschreibung} \\ \midrule \endhead
+
+ID & UC-05 \\
+Name & Level-Ergebnis \& Highscore \\
+Hauptakteur & Computersystem \\
+Ziel & Das Spielergebnis transparent darstellen, neue Highscores speichern und Optionen zum Neustart/Beenden bieten. \\
+Priorität & Hoch \\
+Auslöser & Barometer fällt auf 0\% ODER alle Nachrichten des Levels wurden bearbeitet. \\
+Vorbedingungen & Ein Spiel-Level läuft. \\
+Nachbedingungen bei Erfolg & Auswertungsscreen mit Punkten, Sternen, Highscore-Meldung und Neustart-Buttons wird angezeigt. \\
+Nachbedingungen bei Fehler & Punkte werden nicht gespeichert; Option zum erneuten Versuch wird geboten. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+\begin{enumerate}[leftmargin=*]
+    \item Das System stellt fest, dass alle Nachrichten des Levels bearbeitet wurden ODER das Barometer auf 0\% gefallen ist.
+    \item Bei Sieg: Das System berechnet die Gesamtpunkte, vergleicht sie mit dem Highscore-Speicher und zeigt  Rekord-Hinweise.
+    \item Bei Niederlage (Game Over): Das System zeigt einen Game Over Screen an.
+    \item Der Spieler wählt zwischen [Nächstes Level] (Sieg), [Erneut versuchen] (Niederlage) und [Hauptmenü].
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}} \toprule \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\ \midrule \endhead
+
+2a & \textbf{Neuer Highscore erreicht:} Das System speichert die Punkte dauerhaft in der Highscore-Datei und hebt die Rekordmeldung hervor. \\
+2b & \textbf{Highscore-Datei schreibgeschützt:} Punkte werden im RAM gehalten und ein Fehler im Log vermerkt. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Akzeptanzkriterien}
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}} 
+\toprule \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\ \midrule \endhead
+
+A-01 & Das Levelende führt verlässlichen zum Sieges- oder Game-Over-Bildschirm. & Ja \\
+A-02 & Neue Rekorde werden im Highscore-System dauerhaft gesichert und im Menü angezeigt. & Ja \\
+
+\bottomrule
+\end{longtable}
+
+\newpage
+
+\subsection{UC-06 -- Spiel pausieren / beenden}
+
+\begin{tcolorbox}[colback=hellblau, colframe=dunkelblau, title=\textbf{Kurzbeschreibung}] 
+Ermöglicht es dem Spieler, das laufende Spiel zu pausieren oder zum Hauptmenü der Spielesammlung zurückzukehren.
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}} 
+\toprule \textbf{Merkmal} & \textbf{Beschreibung} \\ \midrule \endhead
+
+ID & UC-06 \\
+Name & Spiel pausieren / beenden \\
+Hauptakteur & Spielerin/Spieler \\
+Ziel & Das Spiel kontrolliert unterbrechen oder verlassen. \\
+Priorität & Niedrig \\
+Auslöser & Klick auf die Pause- oder Beenden-Schaltfläche. \\
+Vorbedingungen & Ein Level ist gestartet. \\
+Nachbedingungen bei Erfolg & Das Spiel pausiert oder kehrt zum Hauptmenü der Spielesammlung zurück. \\
+Nachbedingungen bei Fehler & Spiel setzt den Ablauf nach Abbrechen des Pausemenüs fort. \\
+
+\bottomrule
+\endhead
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+\begin{enumerate}[leftmargin=*]
+    \item Der Spieler klickt während eines laufenden Levels auf den Pause-Button.
+    \item Das System stoppt alle Timer und blendet das Pause-Menü ein.
+    \item Der Spieler wählt [Weiter spielen] oder [Spiel beenden].
+    \item Bei [Spiel beenden]: Das System schließt das Spiel-Panel und kehrt zur Spielesammlung zurück.
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}} 
+\toprule \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\ \midrule \endhead
+
+3a & \textbf{Weiter spielen gewählt:} Das Pause-Menü schließt sich und der Timer läuft nahtlos an der gleichen Stelle weiter. \\
+
+\bottomrule
+\end{longtable}
+
+\subsubsection*{Akzeptanzkriterien}
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}} 
+\toprule \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\ \midrule \endhead
+
+A-01 & Klick auf Pause stoppt den Nachrichten-Timer sofort und zuverlässig. & Ja \\
+A-02 & Bei Rückkehr zum Hauptmenü werden alle Timer gestoppt und Ressourcen freigegeben. & Ja \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Nichtfunktionale Anforderungen
+% -------------------------------------------------
+\section{Nichtfunktionale Anforderungen (Systemqualitäten)}
+
+\begin{longtable}{P{0.12\textwidth} P{0.23\textwidth} P{0.55\textwidth}} 
+\toprule \textbf{ID} & \textbf{Kategorie} & \textbf{Anforderung} \\ \midrule \endhead
+
+NFR-01 & Ergonomie/Usability & Große Schaltflächen, hoher Kontrast, gut lesbare Schriftgrößen und einfache Sprache, optimiert für Kinder (6--14 Jahre). \\
+NFR-02 & Performance & Klick-Reaktionszeiten unter 100\,ms und flüssiges Rendering der Chat-Sprechblasen. \\
+NFR-03 & Architektur & Strikte 2-Schichten-Architektur (vollständige Entkopplung von Java-Swing-GUI und Logikschicht). \\
+NFR-04 & Integration & Vollständig lauffähig als einzelnes \texttt{JPanel} im Hauptfenster (\texttt{JFrame}) der gemeinsamen Spielesammlung \emph{darkIT}. \\
+NFR-05 & Robustheit & Absturzsicher bei schnellen Mehrfachklicks, Falscheingaben und fehlenden Audio-Ressourcen. \\
+NFR-06 & Effizienz & Sparsamer Arbeitsspeicher- und CPU-Verbrauch zur Absicherung der Gesamtsammlung. \\
+NFR-07 & Modularität & Externe Modellierung der Chat-Szenarien (Szenario-Loader), um neue Fälle ohne GUI-Codeanpassung hinzuzufügen. \\
+
+\bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Offene Punkte und Annahmen
+% -------------------------------------------------
+\section{Offene Punkte und Annahmen}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Annahme 1:} Das Hauptfenster der Spielesammlung stellt eine feste Auflösung von mindestens 1024 \times 768 Pixeln bereit.
+    \item \textbf{Annahme 2:} Alle Audio-Dateien liegen im Standard-Format (\texttt{.wav}) im Ressourcen-Pfad vor.
+    \item \textbf{Annahme 3:} Die Verteilung der Nachrichten wird rein lokal ohne Netzwerk-Verbindung simuliert.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,354 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- PAKETE ---
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{booktabs}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    hidelinks
+}
+
+\definecolor{primarycolor}{RGB}{31,78,121}
+\definecolor{accentcolor}{RGB}{230,126,34}
+
+\begin{document}
+
+% ============================================================================
+% TITELSEITE
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\LARGE \textbf{Dokumentation GUI-Prototyp}}
+
+    \vspace{1cm}
+    {\Large Spiel: \textbf{Chat-Guard}}
+
+    \vspace{3cm}
+    \textbf{Programmierprojekt 3. Semester BIN -- WS 2026/27}
+
+    \vspace{2cm}
+    Student/in: \textbf{Theo Heinze} \\
+    Matrikelnummer: \textbf{1845965} \\
+    Datum: \textbf{\today}
+
+    \vfill
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% ÜBERBLICK
+% ============================================================================
+\section{Überblick}
+
+\subsection{Projektbeschreibung}
+Diese Dokumentation beschreibt den grafischen Prototypen für das Java-Swing-Spiel \textbf{Chat-Guard}. Die Anwendung ist als Teil der Spielesammlung \textbf{darkIT} konzipiert. Sie vermittelt Kindern spielerisch Verhaltensregeln in sozialen Netzwerken, Cybermobbing-Prävention und Schutz vor betrügerischem Verhalten. Das Spiel selbst bildet einen Chat-Messenger ab, in welchem der Spieler die unterschiedlichen Chats moderieren und die Sicherheit bewahren muss. Diese Dokumentation wurdeh mitilfe von KI überarbeitet.
+
+\subsection{Projektdetails}
+\begin{itemize}
+    \item \textbf{Projektname:} Chat-Guard (Teil von darkIT)
+    \item \textbf{Zeitraum:} WS 2026/2027
+    \item \textbf{Zielgruppe:} Kinder und Jugendliche (6 bis 14 Jahre)
+    \item \textbf{Technologie:} Java (Swing GUI, 2-Schichten-Architektur)
+\end{itemize}
+
+% ============================================================================
+% ANFORDERUNGEN
+% ============================================================================
+\section{Anforderungen}
+
+\subsection{Funktionale Anforderungen}
+\begin{itemize}
+    \item {[FA1]} Die GUI zeigt einen Messenger-Chatverlauf mit farblich getrennten Sprechblasen an.
+    \item {[FA2]} Vier klare Aktions-Buttons ermöglichen die Reaktion auf eingehende Nachrichten (Nett antworten, "Aufhören!", ggÜ. blockieren, ggÜ. melden)
+    \item {[FA3]} Ein Sicherheits-Barometer zeigt den Zustand des Messengers in Echtzeit.
+    \item {[FA4] Nach einer falschen Antwort pausiert das Spiel kurz und eine Erklärung wird angezeigt.}
+    \item {[FA5] Fällt das Sicherheitsbarometer auf 0\%, endet das Spiel und das System zeigt den Punktestand sowie ein pädagogisches Feedback.}
+    \item {[FA6] Die Nachrichten kommen mit der Zeit immer schneller.}
+    \item {[FA7] Eine Auswahl vor dem Spielen bestimmt über die Anzahl an Chats (Schwierigkeit, Leicht, Mittel, Schwer).}
+    \item {[FA8]} Hat der Spieler das Sicherheitsbarometer durch korrekte Entscheidungen einmalig auf 100\,\% gebracht, schaltet sich der „Internet-Sheriff“-Button frei. Dieser kann im weiteren Verlauf des Levels einmalig manuell als Rettungsanker ausgelöst werden, wenn die Nachrichten zu schnell einbrechen. Er friert den Chat kurz ein, entfernt störende Nachrichten und stabilisiert das Barometer.
+    \item {[FA9]} Das Hauptmenü zeigt vor Spielstart den aktuellen Highscore an. Bei Erreichen eines neuen Rekords wird dieser am Spielende im Highscore-System dauerhaft (lokal) gespeichert und hervorgehoben.
+\end{itemize}
+
+\subsection{Nicht-funktionale Anforderungen}
+\begin{itemize}
+    \item {[NFA1]} Die Benutzeroberfläche ist speziell für Kinder (6 bis 14 Jahre) mit großen Schaltflächen, hoher Kontrastierung, gut lesbarer Typografie und intuitiver Benutzerführung gestaltet.
+    \item {[NFA2]} Interaktionen und Klicks auf Buttons müssen in unter 100\,ms verarbeitet werden. Das Rendering der Chatverläufe verläuft ruckelfrei.
+    \item {[NFA3]} Das Spiel hält eine strikte 2-Schichten-Architektur ein (vollständige Entkopplung der Java-Swing-GUI von der Logikschicht).
+    \item {[NFA4] Schnelle Klickfolgen, ungültige Eingaben oder fehlende Audio-Ressourcen werden sicher abgefangen und führen zu keinem Programmabsturz.}
+    \item {[NFA5]} Lauffähig als ein einzelnes JPanel im gemeinsamen JFrame-Hauptfenster der Spielesammlung darkIT.
+    \item {[NFA6]} Sparsamer RAM- und CPU-Verbrauch zur Gewährleistung der Performance der Gesamtsammlung.
+
+\end{itemize}
+
+% ============================================================================
+% USER STORIES
+% ============================================================================
+\section{User Stories}
+
+\begin{center}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{User Story 1} & \textbf{Highscore knacken} \\
+\hline
+Rolle & Spieler \\
+Aktion & Ich möchte meinen aktuellen Highscore knacken\\
+Ziel & Rekord speichern und mit anderen messen \\
+Akzeptanzkriterien & Menü zeigt aktuellen Highscore an, Bei neuem Rekord wird dieser nach Spielende hervorgehoben und gespeichert \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{User Story 2} & \textbf{Passwort-Phishing abwehren} \\
+\hline
+Rolle & Spieler \\
+Aktion & Ich möchte Anfragen nach Passwörtern ablehnen \\
+Ziel & Um meinen Account vor Diebstahl zu schützen \\
+Akzeptanzkriterien & Melden bringt Punkte \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{User Story 3} & \textbf{Cybermobbing stoppen} \\
+\hline
+Rolle & Spieler \\
+Aktion & Ich möchte Beleidigungen und Ausgrenzung schlichten \\
+Ziel & Damit das Chatklima freundlich bleibt und kein Mitschüler verletzt wird \\
+Akzeptanzkriterien & Klick auf [Aufhören!] bei Mobbing-Nachrichten \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{User Story 4} & \textbf{Betrügerisches Verhalten \& Fake-Links melden} \\
+\hline
+Rolle & Spieler \\
+Aktion & Ich möchte gefälschte Gewinnspiel-Links, Abo-Fallen und Betrugsversuche im Chat direkt über die Schaltfläche [Melden] entlarven \\
+Ziel & Um schädliche Links unschädlich zu machen und Mitschüler vor finanziellem Schaden oder Datenraub zu schützen \\
+Akzeptanzkriterien & Klick auf [Melden] bei Betrugs-Links entfernt die Nachricht sofort. \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{User Story 5} & \textbf{Internet-Sheriff als Rettungsanker freischalten} \\
+\hline
+Rolle & Spieler \\
+Aktion & Ich möchte durch fehlerfreie Antworten das Barometer einmalig auf 100\% bringen \\
+Ziel & Um für spätere, hektische Phasen den Internet-Sheriff als einmaligen Rettungsanker bereitstehen zu haben \\
+Akzeptanzkriterien & Erreichen von 100\% Barometer aktiviert den Sheriff-Knopf; manueller Klick löst die Hilfe aus. \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{User Story 6} & \textbf{Lern-Feedback bei Fehlentscheidungen verstehen} \\
+\hline
+Rolle & Entwickler \\
+Aktion & Ich möchte bei einer falschen Entscheidung eine kurze, verständliche Erklärung geben \\
+Ziel & Um zu erklären, warum die Reaktion gefährlich war, und das richtige Verhalten für die Zukunft zu erläutern \\
+Akzeptanzkriterien & Bei Fehlentscheidung pausiert das Spiel und zeigt ein Feedback-Fenster mit kindgerechtem Lerntipp. \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================================================
+% PROTOTYPE SCREENS
+% ============================================================================
+\section{Prototype Screens}
+
+Diese Sektion dokumentiert die zentralen Screens des grafischen Prototypen für das Spiel \textbf{Chat-Guard}. Für jeden Screen wird die grafische Gestaltung sowie die spätere technische Umsetzung in Java-Swing-Komponenten detailliert aufgeschlüsselt. Die Java-Swing Umsetzung wurde mithilfe von KI erarbeitet.
+
+\subsection{Hauptmenü mit Highscore}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{chat_guard_main_menu.png}
+\caption{UI-Skizze: Hauptmenü mit Highscore-Anzeige und Start-Schaltfläche}
+\label{fig:mainmenu}
+\end{figure}
+
+\textbf{Beschreibung:} Das Hauptmenü bildet den zentralen Einstiegspunkt des Spiels. Es zeigt oben den bisherigen Spielesammlungs-Highscore und bietet Schalter zum Spielstart sowie zur Hilfe.
+
+\textbf{Java-Swing-Umsetzung:}
+\begin{itemize}
+    \item \textbf{Haupt-Container:} JPanel mit BorderLayout oder GridBagLayout.
+    \item \textbf{Highscore-Karte:} JPanel mit TitledBorder und hervorgehobenem JLabel für den Punktestand.
+    \item \textbf{Start-Schaltfläche:} Prominenter JButton mit Ereignissteuerung.
+\end{itemize}
+
+\subsection{Hauptspiel-Ansicht (Chat-Messenger)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{chat_guard_gui_prototype.png}
+\caption{UI-Skizze: Messenger-Spielfeld mit Chatverlauf, Sicherheitsbarometer und Moderations-Buttons}
+\label{fig:chatgui}
+\end{figure}
+
+\textbf{Beschreibung:} Das zentrale Spielfeld ist wie ein moderner Schüler-Messenger aufgebaut. Links wählt der Spieler aktive Kanäle, im Hauptbereich wandern eingehende Chatnachrichten ein und im unteren Bedienfeld stehen die vier Moderations-Buttons zur Verfügung. Das obere Barometer visualisiert das Chatklima.
+
+\textbf{Java-Swing-Umsetzung:}
+\begin{itemize}
+    \item \textbf{Header:} JPanel mit JProgressBar (0\% bis 100\%) und freischaltbarem JButton für den erarbeiteten Internet-Sheriff.
+    \item \textbf{Chatverlauf:} JScrollPane mit vertikalem BoxLayout, gefüllt mit maßgeschneiderten JPanel-Sprechblasen (paintComponent mit abgerundeten Ecken).
+    \item \textbf{Bedienfeld:} JPanel am unteren Rand mit vier klar abgegrenzten \texttt{JButton}-Komponenten.
+\end{itemize}
+
+\subsection{Erklärungs-Pop-up (Lern-Feedback bei Fehlentscheidung)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{chat_guard_feedback_popup.png}
+\caption{UI-Skizze: Pausiertes Spielfeld mit overlayed Lern-Feedback-Dialog}
+\label{fig:feedbackpopup}
+\end{figure}
+
+\textbf{Beschreibung:} Wählt der Spieler bei einer Nachricht eine falsche oder gefährliche Reaktion, wird der Spiel-Timer gestoppt und ein Feedback-Fenster über das abgedunkelte Spielfeld gelegt. Es erklärt kindgerecht, warum die Wahl falsch war und wie man sich richtig verhält.
+
+\textbf{Java-Swing-Umsetzung:}
+\begin{itemize}
+    \item \textbf{Dialog-Fenster:} Modal eingerichteter JDialog über dem Haupt-JFrame.
+    \item \textbf{Lern-Textfeld:} JTextArea mit automatischem Zeilenumbruch (LineWrap) für verständliche Lerntipps.
+    \item \textbf{Bestätigung:} JButton ([Verstanden \& Weiter]), der nach Klick den Dialog schließt und den \texttt{javax.swing.Timer} wieder fortsetzt.
+\end{itemize}
+
+\subsection{Game-Over-Screen (Bei 0\% Barometer)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{chat_guard_game_over.png}
+\caption{UI-Skizze: Niederlage-Bildschirm bei gekipptem Chatklima}
+\label{fig:gameover}
+\end{figure}
+
+\textbf{Beschreibung:} Fällt das Sicherheitsbarometer durch zu viele unbehandelte Angriffe oder falsche Moderationsentscheidungen auf $0\%$, stoppt das Spiel sofort. Der Niederlage-Screen erklärt die Ursache des Spielverlusts und ermöglicht einen direkten Neustart.
+
+\textbf{Java-Swing-Umsetzung:}
+\begin{itemize}
+    \item \textbf{Container:} JPanel im CardLayout des Hauptfensters.
+    \item \textbf{Ursachen-Anzeige:} JLabel mit Warnsymbol und aussagekräftiger Fehleranalyse.
+    \item \textbf{Aktions-Schalter:} Zwei JButton-Objekte ([Level neu starten] und [Zum Hauptmenü]).
+\end{itemize}
+
+\subsection{Level-Erfolgs- \& Auswertungsscreen (Sieg \& Highscore)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{chat_guard_victory_screen.png}
+\caption{UI-Skizze: Erfolgs- und Auswertungsscreen mit  Highscore-Vergleich}
+\label{fig:victoryscreen}
+\end{figure}
+
+\textbf{Beschreibung:} Nach erfolgreicher Moderation aller Nachrichten eines Levels präsentiert der Sieges-Screen die Gesamtauswertung. Er zeigt die Anzahl abgewehrter Bedrohungen, prüft auf einen neuen Highscore und bietet Buttons zur Navigation.
+
+\textbf{Java-Swing-Umsetzung:}
+\begin{itemize}
+    \item \textbf{Statistik-Panel:} JPanel mit GridLayout für verbleibende Barometer-Punkte, abgewehrte Angriffe und Highscore-Hervorhebung.
+    \item \textbf{Navigation:} JButton-Schaltflächen zum nächsten Level oder zurück zum Hauptmenü.
+\end{itemize}
+
+
+% ============================================================================
+% BENUTZERFLUSS
+% ============================================================================
+\section{Benutzerfluss}
+
+\subsection{Hauptfluss: Moderation einer Chat-Nachricht}
+\begin{enumerate}
+    \item Spieler startet das Spiel im Hauptmenü.
+    \item Spieler wählt eines von drei Leveln.
+    \item Eine verfängliche Nachricht erscheint im Chatverlauf.
+    \item Nutzer liest die Nachricht und wählt eine der 4 Aktions-Schaltflächen.
+    \item System prüft die Eingabe, spielt einen Sound ab und aktualisiert das Sicherheits-Barometer.
+    \item Nach Ablauf aller Szenarien wird die Abschluss-Auswertung angezeigt.
+\end{enumerate}
+
+% ============================================================================
+% DESIGN- UND STYLE GUIDELINES
+% ============================================================================
+\section{Design- und Style Guidelines}
+
+\subsection{Farbpalette}
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Farbe} & \textbf{RGB-Werte} & \textbf{Verwendung} \\
+\hline
+Dunkelblau & 31, 78, 121 & Titelleisten, Hauptrahmen \\
+Hellblau & 220, 234, 247 & Eigene Chat-Sprechblasen \\
+Hellgrau & 242, 242, 242 & Fremde Chat-Sprechblasen \\
+Grün / Rot & Standard & Sicherheits-Barometer (Gut / Kritisch) \\
+\hline
+\end{tabular}
+\end{center}
+Typographie und Komponenten-Spezifikation noch nicht Final
+
+% ============================================================================
+% TEST-SZENARIEN
+% ============================================================================
+\section{Test-Szenarien}
+
+\subsection{Szenario 1: Phishing-Versuch erkennen}
+\textbf{Schritte:}
+\begin{enumerate}
+    \item Nachricht erscheint: \emph{„Schick mir deine Adresse für kostenlose Games!“}
+    \item Klick auf den Button [Nutzer blockieren].
+\end{enumerate}
+\textbf{Erwartetes Ergebnis:} Positiver Sound ertönt, Punkte steigen, Nachricht wird als „Abgewehrt“ markiert.
+
+\subsection{Szenario 2: Internet-Sheriff als Rettungsanker nutzen}
+\textbf{Schritte:}
+\begin{enumerate}
+    \item Spieler bringt Barometer durch korrekte Antworten auf 100\% $\rightarrow$ Sheriff-Knopf wird aktiv.
+    \item Später im Spiel sinkt das Barometer unter hohem Nachrichtentempo $\rightarrow$ Spieler klickt [Internet-Sheriff].
+\end{enumerate}
+\textbf{Erwartetes Ergebnis:} Sheriff-Animation startet, Barometer wird stabilisiert und Nachrichtenfluss kurz pausiert.
+
+\subsection{Szenario 3: Fehlentscheidung und Erklärungs-Pop-up}
+\textbf{Schritte:}
+\begin{enumerate}
+    \item Nachfrage nach Passwort erscheint $\rightarrow$ Spieler klickt versehentlich \emph{[Nett antworten]}.
+\end{enumerate}
+\textbf{Erwartetes Ergebnis:} Spiel pausiert, Barometer sinkt, Warn-Sound ertönt und Lern-Pop-up erklärt das Risiko.
+
+% ============================================================================
+% FAZIT
+% ============================================================================
+\section{Fazit}
+Der Prototyp erfüllt alle Anforderungen der Spielesammlung \textbf{darkIT}. Durch die klare Trennung zwischen Swing-Anzeige und Logiksteuerung ist eine saubere Code-Struktur garantiert.
+
+\end{document}
