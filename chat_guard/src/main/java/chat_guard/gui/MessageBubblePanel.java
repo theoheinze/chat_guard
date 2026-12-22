@@ -13,14 +13,12 @@ import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseListener;
 
-/**
- * Sprechblase für eine Chat-Nachricht mit farbigem Ablaufbalken für offene Nachrichten.
- */
 public class MessageBubblePanel extends JPanel {
 
     private final ChatMessage message;
@@ -29,14 +27,11 @@ public class MessageBubblePanel extends JPanel {
     private final JProgressBar timerBar;
 
     private boolean activeSelection;
-    private Color bubbleBackground;
-    private Color borderColor;
+    private Color bubbleBackground = UiTheme.BACKGROUND_LIGHT;
+    private Color borderColor = UiTheme.BORDER_NEUTRAL;
 
     public MessageBubblePanel(ChatMessage message) {
         this.message = message;
-        this.bubbleBackground = UiTheme.BACKGROUND_LIGHT;
-        this.borderColor = UiTheme.BORDER_NEUTRAL;
-        this.activeSelection = false;
 
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -50,41 +45,21 @@ public class MessageBubblePanel extends JPanel {
         JLabel senderLabel = new JLabel(message.getSenderName());
         senderLabel.setFont(UiTheme.fontBold(14f));
         senderLabel.setForeground(UiTheme.PRIMARY_BLUE);
-
         headerPanel.add(senderLabel, BorderLayout.WEST);
 
-        this.textArea = new JTextArea(message.getText());
-        this.textArea.setFont(UiTheme.fontRegular(15f));
-        this.textArea.setForeground(UiTheme.TEXT_DARK);
-        this.textArea.setLineWrap(true);
-        this.textArea.setWrapStyleWord(true);
-        this.textArea.setEditable(false);
-        this.textArea.setFocusable(false);
-        this.textArea.setOpaque(false);
-        this.textArea.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
-        this.textArea.setAlignmentX(LEFT_ALIGNMENT);
-
-        this.statusArea = new JTextArea("Offen – bitte moderieren");
-        this.statusArea.setFont(UiTheme.fontItalic(12f));
-        this.statusArea.setForeground(UiTheme.TEXT_MUTED);
-        this.statusArea.setLineWrap(true);
-        this.statusArea.setWrapStyleWord(true);
-        this.statusArea.setEditable(false);
-        this.statusArea.setFocusable(false);
-        this.statusArea.setOpaque(false);
-        this.statusArea.setBorder(BorderFactory.createEmptyBorder(2, 0, 2, 0));
-        this.statusArea.setAlignmentX(LEFT_ALIGNMENT);
+        textArea = createReadOnlyArea(message.getText(), UiTheme.fontRegular(15f), UiTheme.TEXT_DARK, 4);
+        statusArea = createReadOnlyArea("Offen – bitte moderieren", UiTheme.fontItalic(12f), UiTheme.TEXT_MUTED, 2);
 
         int initialLimit = Math.max(0, message.getTimeLimitMs());
-        this.timerBar = new JProgressBar(0, Math.max(1, initialLimit));
-        this.timerBar.setValue(initialLimit);
-        this.timerBar.setBorderPainted(false);
-        this.timerBar.setOpaque(true);
-        this.timerBar.setBackground(UiTheme.NEUTRAL_SURFACE);
-        this.timerBar.setForeground(UiTheme.SUCCESS_GREEN);
-        this.timerBar.setPreferredSize(new Dimension(100, 5));
-        this.timerBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 5));
-        this.timerBar.setAlignmentX(LEFT_ALIGNMENT);
+        timerBar = new JProgressBar(0, Math.max(1, initialLimit));
+        timerBar.setValue(initialLimit);
+        timerBar.setBorderPainted(false);
+        timerBar.setOpaque(true);
+        timerBar.setBackground(UiTheme.NEUTRAL_SURFACE);
+        timerBar.setForeground(UiTheme.SUCCESS_GREEN);
+        timerBar.setPreferredSize(new Dimension(100, 5));
+        timerBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 5));
+        timerBar.setAlignmentX(LEFT_ALIGNMENT);
 
         add(headerPanel);
         add(textArea);
@@ -95,19 +70,33 @@ public class MessageBubblePanel extends JPanel {
         if (initialLimit > 0) {
             updateRemainingTime(initialLimit, initialLimit);
         } else {
-            hideTimer();
+            timerBar.setVisible(false);
         }
 
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
     }
 
     public MessageBubblePanel(String senderName, String text) {
-        this(new ChatMessage("sys-" + System.nanoTime(), "system", senderName, text, null, "", "", false, 0));
-        this.bubbleBackground = UiTheme.TINT_ORANGE;
-        this.borderColor = UiTheme.WARNING_ORANGE;
-        this.statusArea.setText("System-Eingriff");
-        this.statusArea.setForeground(UiTheme.WARNING_ORANGE);
-        hideTimer();
+        this(new ChatMessage("sys-" + System.nanoTime(), "system", senderName, text, null, "", "", 0));
+        bubbleBackground = UiTheme.TINT_ORANGE;
+        borderColor = UiTheme.WARNING_ORANGE;
+        statusArea.setText("System-Eingriff");
+        statusArea.setForeground(UiTheme.WARNING_ORANGE);
+        timerBar.setVisible(false);
+    }
+
+    private static JTextArea createReadOnlyArea(String text, Font font, Color color, int verticalPad) {
+        JTextArea area = new JTextArea(text);
+        area.setFont(font);
+        area.setForeground(color);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setEditable(false);
+        area.setFocusable(false);
+        area.setOpaque(false);
+        area.setBorder(BorderFactory.createEmptyBorder(verticalPad, 0, verticalPad, 0));
+        area.setAlignmentX(LEFT_ALIGNMENT);
+        return area;
     }
 
     public ChatMessage getMessage() {
@@ -115,29 +104,29 @@ public class MessageBubblePanel extends JPanel {
     }
 
     public void setActiveSelection(boolean selected) {
-        this.activeSelection = selected;
+        activeSelection = selected;
         if (selected && bubbleBackground.equals(UiTheme.BACKGROUND_LIGHT)) {
-            this.bubbleBackground = UiTheme.TINT_BLUE;
-            this.borderColor = UiTheme.PRIMARY_BLUE;
+            bubbleBackground = UiTheme.TINT_BLUE;
+            borderColor = UiTheme.PRIMARY_BLUE;
         } else if (!selected && bubbleBackground.equals(UiTheme.TINT_BLUE)) {
-            this.bubbleBackground = UiTheme.BACKGROUND_LIGHT;
-            this.borderColor = UiTheme.BORDER_NEUTRAL;
+            bubbleBackground = UiTheme.BACKGROUND_LIGHT;
+            borderColor = UiTheme.BORDER_NEUTRAL;
         }
         repaint();
     }
 
     public void updateRemainingTime(int remainingMs, int totalMs) {
         if (totalMs <= 0) {
-            hideTimer();
+            timerBar.setVisible(false);
             return;
         }
 
-        int clampedRemaining = Math.max(0, Math.min(remainingMs, totalMs));
+        int clamped = Math.max(0, Math.min(remainingMs, totalMs));
         timerBar.setMaximum(totalMs);
-        timerBar.setValue(clampedRemaining);
+        timerBar.setValue(clamped);
         timerBar.setVisible(true);
 
-        double ratio = (double) clampedRemaining / totalMs;
+        double ratio = (double) clamped / totalMs;
         if (ratio > 0.5) {
             timerBar.setForeground(UiTheme.SUCCESS_GREEN);
         } else if (ratio > 0.25) {
@@ -148,23 +137,19 @@ public class MessageBubblePanel extends JPanel {
     }
 
     public void markResolved(String statusText, boolean success) {
-        this.activeSelection = false;
-        this.bubbleBackground = success ? UiTheme.TINT_GREEN : UiTheme.TINT_RED;
-        this.borderColor = success ? UiTheme.SUCCESS_GREEN : UiTheme.DANGER_RED;
-        this.statusArea.setFont(success ? UiTheme.fontBold(13f) : UiTheme.fontItalic(13f));
-        this.statusArea.setText(statusText);
-        this.statusArea.setForeground(success ? UiTheme.SUCCESS_GREEN : UiTheme.DANGER_RED);
-        hideTimer();
+        activeSelection = false;
+        bubbleBackground = success ? UiTheme.TINT_GREEN : UiTheme.TINT_RED;
+        borderColor = success ? UiTheme.SUCCESS_GREEN : UiTheme.DANGER_RED;
+        statusArea.setFont(success ? UiTheme.fontBold(13f) : UiTheme.fontItalic(13f));
+        statusArea.setText(statusText);
+        statusArea.setForeground(success ? UiTheme.SUCCESS_GREEN : UiTheme.DANGER_RED);
+        timerBar.setVisible(false);
         revalidate();
         repaint();
     }
 
     public void markExpired() {
         markResolved("Zu spät reagiert – Nachricht verpasst", false);
-    }
-
-    private void hideTimer() {
-        timerBar.setVisible(false);
     }
 
     @Override

@@ -27,6 +27,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -37,47 +38,44 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
 
-/**
- * Spielfeld mit Chat-Kanälen, Nachrichtenverlauf, verdeckendem Pausen-Overlay,
- * direktem Ergebnis-Banner und visuellem Sheriff-Effekt.
- */
 public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
     private static final int COUNTDOWN_TICK_MS = 100;
 
     private static final String CENTER_PLAYING = "PLAYING";
     private static final String CENTER_PAUSED = "PAUSED";
-
     private static final String BOTTOM_ACTIONS = "ACTIONS";
     private static final String BOTTOM_RESULT = "RESULT";
 
     private final ChatGameEngine engine;
     private final SoundPlayer soundPlayer;
-    private final GameNavigationCallback navigationCallback;
+    private final Runnable onReturnToMenu;
+    private final Runnable onReturnToLevelSelect;
+    private final IntConsumer onStartLevel;
 
-    private final StatusBarPanel statusBar;
-    private final CardLayout centerCardLayout;
-    private final JPanel centerCardPanel;
-    private final CardLayout bottomCardLayout;
-    private final JPanel bottomCardPanel;
+    private final StatusBarPanel statusBar = new StatusBarPanel();
+    private final CardLayout centerCardLayout = new CardLayout();
+    private final JPanel centerCardPanel = new JPanel(centerCardLayout);
+    private final CardLayout bottomCardLayout = new CardLayout();
+    private final JPanel bottomCardPanel = new JPanel(bottomCardLayout);
 
-    private final JPanel roomListPanel;
-    private final JPanel chatHistoryContainer;
+    private final JPanel roomListPanel = new JPanel();
+    private final JPanel chatHistoryContainer = new JPanel();
     private final JScrollPane chatScrollPane;
     private final List<JButton> actionButtons = new ArrayList<>();
+    private final SheriffOverlayPanel sheriffOverlay = new SheriffOverlayPanel();
 
-    private final SheriffOverlayPanel sheriffOverlay;
-
-    private final JPanel resultBannerPanel;
-    private final JLabel lblResultTitle;
-    private final StarRatingPanel resultStarPanel;
-    private final JLabel lblResultStarsText;
-    private final JLabel lblResultDetail;
-    private final JLabel lblResultStats;
-    private final JButton btnNextLevel;
-    private final JButton btnReplay;
-    private final JButton btnBackToLevelSelect;
+    private final JPanel resultBannerPanel = new JPanel(new BorderLayout(16, 8));
+    private final JLabel lblResultTitle = new JLabel("", SwingConstants.LEFT);
+    private final StarRatingPanel resultStarPanel = new StarRatingPanel(22);
+    private final JLabel lblResultStarsText = new JLabel("");
+    private final JLabel lblResultDetail = new JLabel("");
+    private final JLabel lblResultStats = new JLabel("");
+    private final JButton btnNextLevel = new JButton("Nächstes Level");
+    private final JButton btnReplay = new JButton("Nochmal spielen");
+    private final JButton btnBackToLevelSelect = new JButton("Zur Levelauswahl");
 
     private final Map<String, JButton> roomButtons = new LinkedHashMap<>();
     private final Map<String, List<MessageBubblePanel>> roomBubbles = new LinkedHashMap<>();
@@ -91,26 +89,22 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     private boolean manuallyPaused;
     private int currentLevel;
 
-    public interface GameNavigationCallback {
-        void onReturnToMenu();
-        void onReturnToLevelSelect();
-        void onStartLevel(int level);
-    }
-
     public ChatGamePanel(ChatGameEngine engine,
                          SoundPlayer soundPlayer,
-                         GameNavigationCallback navigationCallback) {
+                         Runnable onReturnToMenu,
+                         Runnable onReturnToLevelSelect,
+                         IntConsumer onStartLevel) {
         this.engine = engine;
         this.soundPlayer = soundPlayer;
-        this.navigationCallback = navigationCallback;
+        this.onReturnToMenu = onReturnToMenu;
+        this.onReturnToLevelSelect = onReturnToLevelSelect;
+        this.onStartLevel = onStartLevel;
 
         setLayout(new BorderLayout());
         setBackground(UiTheme.SURFACE_WHITE);
 
         JPanel mainLayer = new JPanel(new BorderLayout());
         mainLayer.setBackground(UiTheme.SURFACE_WHITE);
-
-        this.statusBar = new StatusBarPanel();
         mainLayer.add(statusBar, BorderLayout.NORTH);
 
         JPanel gameContentPanel = new JPanel(new BorderLayout());
@@ -126,31 +120,25 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         lblRoomsHeader.setForeground(UiTheme.PRIMARY_BLUE);
         lblRoomsHeader.setPreferredSize(new Dimension(225, 42));
 
-        this.roomListPanel = new JPanel();
-        this.roomListPanel.setLayout(new BoxLayout(roomListPanel, BoxLayout.Y_AXIS));
-        this.roomListPanel.setOpaque(false);
-        this.roomListPanel.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
+        roomListPanel.setLayout(new BoxLayout(roomListPanel, BoxLayout.Y_AXIS));
+        roomListPanel.setOpaque(false);
+        roomListPanel.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
 
         westWrapper.add(lblRoomsHeader, BorderLayout.NORTH);
         westWrapper.add(roomListPanel, BorderLayout.CENTER);
         gameContentPanel.add(westWrapper, BorderLayout.WEST);
 
-        this.chatHistoryContainer = new JPanel();
-        this.chatHistoryContainer.setLayout(new BoxLayout(chatHistoryContainer, BoxLayout.Y_AXIS));
-        this.chatHistoryContainer.setBackground(UiTheme.SURFACE_WHITE);
-        this.chatHistoryContainer.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        chatHistoryContainer.setLayout(new BoxLayout(chatHistoryContainer, BoxLayout.Y_AXIS));
+        chatHistoryContainer.setBackground(UiTheme.SURFACE_WHITE);
+        chatHistoryContainer.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
 
-        this.chatScrollPane = new JScrollPane(chatHistoryContainer);
-        this.chatScrollPane.setBorder(null);
-        this.chatScrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        chatScrollPane = new JScrollPane(chatHistoryContainer);
+        chatScrollPane.setBorder(null);
+        chatScrollPane.getVerticalScrollBar().setUnitIncrement(16);
         gameContentPanel.add(chatScrollPane, BorderLayout.CENTER);
 
-        JPanel pauseOverlayPanel = createPauseOverlayPanel();
-
-        this.centerCardLayout = new CardLayout();
-        this.centerCardPanel = new JPanel(centerCardLayout);
-        this.centerCardPanel.add(gameContentPanel, CENTER_PLAYING);
-        this.centerCardPanel.add(pauseOverlayPanel, CENTER_PAUSED);
+        centerCardPanel.add(gameContentPanel, CENTER_PLAYING);
+        centerCardPanel.add(createPauseOverlayPanel(), CENTER_PAUSED);
         mainLayer.add(centerCardPanel, BorderLayout.CENTER);
 
         JPanel actionPanel = new JPanel(new GridLayout(1, 4, 12, 0));
@@ -159,37 +147,22 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, UiTheme.BORDER_NEUTRAL),
                 BorderFactory.createEmptyBorder(12, 16, 12, 16)
         ));
-
         actionPanel.add(createActionButton(UiTheme.SUCCESS_GREEN, ResponseType.NETT_ANTWORTEN));
         actionPanel.add(createActionButton(UiTheme.WARNING_ORANGE, ResponseType.AUFHOEREN));
         actionPanel.add(createActionButton(UiTheme.DANGER_RED, ResponseType.BLOCKIEREN));
         actionPanel.add(createActionButton(UiTheme.PRIMARY_BLUE, ResponseType.MELDEN));
 
-        this.resultBannerPanel = new JPanel(new BorderLayout(16, 8));
-        this.lblResultTitle = new JLabel("", SwingConstants.LEFT);
-        this.resultStarPanel = new StarRatingPanel(22);
-        this.lblResultStarsText = new JLabel("");
-        this.lblResultDetail = new JLabel("");
-        this.lblResultStats = new JLabel("");
-        this.btnNextLevel = new JButton("Nächstes Level");
-        this.btnReplay = new JButton("Nochmal spielen");
-        this.btnBackToLevelSelect = new JButton("Zur Levelauswahl");
         buildResultBannerPanel();
-
-        this.bottomCardLayout = new CardLayout();
-        this.bottomCardPanel = new JPanel(bottomCardLayout);
-        this.bottomCardPanel.add(actionPanel, BOTTOM_ACTIONS);
-        this.bottomCardPanel.add(resultBannerPanel, BOTTOM_RESULT);
+        bottomCardPanel.add(actionPanel, BOTTOM_ACTIONS);
+        bottomCardPanel.add(resultBannerPanel, BOTTOM_RESULT);
         mainLayer.add(bottomCardPanel, BorderLayout.SOUTH);
 
-        this.sheriffOverlay = new SheriffOverlayPanel();
+        // LayeredPane statt GlassPane, damit das Overlay sauber in darkIT eingebettet bleibt
         JLayeredPane layeredPane = new JLayeredPane() {
             @Override
             public void doLayout() {
-                int w = getWidth();
-                int h = getHeight();
                 for (Component comp : getComponents()) {
-                    comp.setBounds(0, 0, w, h);
+                    comp.setBounds(0, 0, getWidth(), getHeight());
                 }
             }
         };
@@ -202,15 +175,15 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
     public void startLevel(int level) {
         stopAllTimers();
-        this.currentLevel = level;
-        this.manuallyPaused = false;
-        this.roomButtons.clear();
-        this.roomBubbles.clear();
-        this.bubbleByMessageId.clear();
-        this.openBubbles.clear();
-        this.selectedBubble = null;
-        this.roomListPanel.removeAll();
-        this.chatHistoryContainer.removeAll();
+        currentLevel = level;
+        manuallyPaused = false;
+        roomButtons.clear();
+        roomBubbles.clear();
+        bubbleByMessageId.clear();
+        openBubbles.clear();
+        selectedBubble = null;
+        roomListPanel.removeAll();
+        chatHistoryContainer.removeAll();
 
         statusBar.setLevel(level);
         statusBar.getBtnPause().setEnabled(true);
@@ -248,7 +221,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
         updateRoomButtonBadges();
         switchRoom(currentRoomId);
-
         engine.updateGameTick();
 
         messageTimer = new Timer(engine.getRecommendedTimerDelayMs(), e -> {
@@ -264,22 +236,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     public void stopAllTimers() {
         stopGameTimers();
         sheriffOverlay.stopEffect();
-    }
-
-    public boolean pauseForDialog() {
-        if (!engine.isRunning() || engine.isPaused()) {
-            return false;
-        }
-        engine.pauseGame();
-        pauseActiveTimers();
-        return true;
-    }
-
-    public void resumeAfterDialog() {
-        if (engine.isRunning() && !manuallyPaused) {
-            engine.resumeGame();
-            startActiveTimers();
-        }
     }
 
     private void stopGameTimers() {
@@ -340,36 +296,24 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         gbc.gridy = 1;
         card.add(subtitle, gbc);
 
-        JButton btnResume = new JButton("Fortsetzen");
-        btnResume.setFont(UiTheme.fontBold(16f));
-        btnResume.setBackground(UiTheme.SUCCESS_GREEN);
-        btnResume.setForeground(UiTheme.SURFACE_WHITE);
-        btnResume.setFocusPainted(false);
-        btnResume.setPreferredSize(new Dimension(280, 46));
+        JButton btnResume = styleButton(new JButton("Fortsetzen"), UiTheme.fontBold(16f),
+                UiTheme.SUCCESS_GREEN, UiTheme.SURFACE_WHITE, 280, 46);
         btnResume.addActionListener(e -> resumeFromPause());
         gbc.gridy = 2;
         card.add(btnResume, gbc);
 
-        JButton btnRules = new JButton("Regeln");
-        btnRules.setFont(UiTheme.fontBold(15f));
-        btnRules.setBackground(UiTheme.PRIMARY_BLUE);
-        btnRules.setForeground(UiTheme.SURFACE_WHITE);
-        btnRules.setFocusPainted(false);
-        btnRules.setPreferredSize(new Dimension(280, 42));
+        JButton btnRules = styleButton(new JButton("Regeln"), UiTheme.fontBold(15f),
+                UiTheme.PRIMARY_BLUE, UiTheme.SURFACE_WHITE, 280, 42);
         btnRules.addActionListener(e -> new RulesDialog(this).setVisible(true));
         gbc.gridy = 3;
         card.add(btnRules, gbc);
 
-        JButton btnLevelSelect = new JButton("Zurück zur Levelauswahl");
-        btnLevelSelect.setFont(UiTheme.fontRegular(15f));
-        btnLevelSelect.setBackground(UiTheme.NEUTRAL_SURFACE);
-        btnLevelSelect.setForeground(UiTheme.TEXT_DARK);
-        btnLevelSelect.setFocusPainted(false);
-        btnLevelSelect.setPreferredSize(new Dimension(280, 42));
+        JButton btnLevelSelect = styleButton(new JButton("Zurück zur Levelauswahl"), UiTheme.fontRegular(15f),
+                UiTheme.NEUTRAL_SURFACE, UiTheme.TEXT_DARK, 280, 42);
         btnLevelSelect.addActionListener(e -> {
             stopAllTimers();
             engine.stopGame();
-            navigationCallback.onReturnToLevelSelect();
+            onReturnToLevelSelect.run();
         });
         gbc.gridy = 4;
         card.add(btnLevelSelect, gbc);
@@ -413,26 +357,14 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         buttonRow.setOpaque(false);
 
-        btnNextLevel.setFont(UiTheme.fontBold(14f));
-        btnNextLevel.setBackground(UiTheme.SUCCESS_GREEN);
-        btnNextLevel.setForeground(UiTheme.SURFACE_WHITE);
-        btnNextLevel.setFocusPainted(false);
-        btnNextLevel.setPreferredSize(new Dimension(160, 42));
-        btnNextLevel.addActionListener(e -> navigationCallback.onStartLevel(Math.min(3, currentLevel + 1)));
+        styleButton(btnNextLevel, UiTheme.fontBold(14f), UiTheme.SUCCESS_GREEN, UiTheme.SURFACE_WHITE, 160, 42);
+        btnNextLevel.addActionListener(e -> onStartLevel.accept(Math.min(3, currentLevel + 1)));
 
-        btnReplay.setFont(UiTheme.fontBold(14f));
-        btnReplay.setBackground(UiTheme.PRIMARY_BLUE);
-        btnReplay.setForeground(UiTheme.SURFACE_WHITE);
-        btnReplay.setFocusPainted(false);
-        btnReplay.setPreferredSize(new Dimension(160, 42));
+        styleButton(btnReplay, UiTheme.fontBold(14f), UiTheme.PRIMARY_BLUE, UiTheme.SURFACE_WHITE, 160, 42);
         btnReplay.addActionListener(e -> startLevel(currentLevel));
 
-        btnBackToLevelSelect.setFont(UiTheme.fontBold(14f));
-        btnBackToLevelSelect.setBackground(UiTheme.NEUTRAL_SURFACE);
-        btnBackToLevelSelect.setForeground(UiTheme.TEXT_DARK);
-        btnBackToLevelSelect.setFocusPainted(false);
-        btnBackToLevelSelect.setPreferredSize(new Dimension(170, 42));
-        btnBackToLevelSelect.addActionListener(e -> navigationCallback.onReturnToLevelSelect());
+        styleButton(btnBackToLevelSelect, UiTheme.fontBold(14f), UiTheme.NEUTRAL_SURFACE, UiTheme.TEXT_DARK, 170, 42);
+        btnBackToLevelSelect.addActionListener(e -> onReturnToLevelSelect.run());
 
         buttonRow.add(btnNextLevel);
         buttonRow.add(btnReplay);
@@ -443,14 +375,19 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     }
 
     private JButton createActionButton(Color bgColor, ResponseType responseType) {
-        JButton btn = new JButton(responseType.getLabel());
-        btn.setFont(UiTheme.fontBold(15f));
-        btn.setBackground(bgColor);
-        btn.setForeground(UiTheme.SURFACE_WHITE);
-        btn.setFocusPainted(false);
-        btn.setPreferredSize(new Dimension(160, 52));
+        JButton btn = styleButton(new JButton(responseType.getLabel()), UiTheme.fontBold(15f),
+                bgColor, UiTheme.SURFACE_WHITE, 160, 52);
         btn.addActionListener(e -> handleResponseClick(responseType));
         actionButtons.add(btn);
+        return btn;
+    }
+
+    private static JButton styleButton(JButton btn, Font font, Color bg, Color fg, int width, int height) {
+        btn.setFont(font);
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFocusPainted(false);
+        btn.setPreferredSize(new Dimension(width, height));
         return btn;
     }
 
@@ -463,17 +400,15 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     private void bindStatusBarListeners() {
         statusBar.getBtnSheriff().addActionListener(e -> handleSheriffClick());
         statusBar.getBtnPause().addActionListener(e -> togglePause());
-
         statusBar.getBtnMute().addActionListener(e -> {
             boolean nextMute = !soundPlayer.isMuted();
             soundPlayer.setMuted(nextMute);
             statusBar.getBtnMute().setText(nextMute ? "Ton: Aus" : "Ton: An");
         });
-
         statusBar.getBtnBack().addActionListener(e -> {
             stopAllTimers();
             engine.stopGame();
-            navigationCallback.onReturnToMenu();
+            onReturnToMenu.run();
         });
     }
 
@@ -505,7 +440,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         manuallyPaused = false;
         centerCardLayout.show(centerCardPanel, CENTER_PLAYING);
         setActionButtonsEnabled(true);
-        statusBar.setSheriffStatus(engine.isSheriffUnlocked(), engine.isSheriffUsed());
+        statusBar.setSheriffStatus(engine.isSheriffUnlocked());
         statusBar.getBtnPause().setText("Pause");
         engine.resumeGame();
         if (engine.isRunning()) {
@@ -594,7 +529,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         if (roomId == null) {
             return;
         }
-        this.currentRoomId = roomId;
+        currentRoomId = roomId;
         selectNextOpenBubbleInCurrentRoom();
         renderCurrentRoomMessages();
         updateRoomButtonBadges();
@@ -629,8 +564,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
                     .filter(openBubbles::contains)
                     .count();
 
-            String suffix = openCount > 0 ? " (" + openCount + ")" : "";
-            btn.setText(room.getRoomName() + suffix);
+            btn.setText(room.getRoomName() + (openCount > 0 ? " (" + openCount + ")" : ""));
 
             if (room.getRoomId().equals(currentRoomId)) {
                 btn.setBackground(UiTheme.PRIMARY_BLUE);
@@ -672,7 +606,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
             resultStarPanel.setVisible(true);
             lblResultStarsText.setText(result.getStars() + " / 3 Sterne");
             lblResultStarsText.setVisible(true);
-
             lblResultDetail.setForeground(UiTheme.SUCCESS_GREEN);
             lblResultDetail.setText(result.isNewHighscore()
                     ? "Neuer Level-Rekord gespeichert!"
@@ -690,7 +623,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
             resultStarPanel.setStars(0);
             resultStarPanel.setVisible(false);
             lblResultStarsText.setVisible(false);
-
             lblResultDetail.setForeground(UiTheme.DANGER_RED);
             lblResultDetail.setText(result.getFailureReason());
             btnNextLevel.setVisible(false);
@@ -764,8 +696,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         MessageBubblePanel bubble = bubbleByMessageId.get(message.getId());
         if (bubble != null) {
             openBubbles.remove(bubble);
-            String resolvedText = ChatGameEngine.formatSuccessReply(message, message.getCorrectResponse(), null);
-            bubble.markResolved(resolvedText, true);
+            bubble.markResolved(ChatGameEngine.formatSuccessReply(message, message.getCorrectResponse(), null), true);
 
             if (selectedBubble == bubble) {
                 selectedBubble = null;
@@ -793,24 +724,14 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     }
 
     @Override
-    public void onSheriffStatusChanged(boolean unlocked, boolean used) {
+    public void onSheriffStatusChanged(boolean unlocked) {
         if (!manuallyPaused && engine.isRunning()) {
-            statusBar.setSheriffStatus(unlocked, used);
+            statusBar.setSheriffStatus(unlocked);
         }
     }
 
     @Override
     public void onLevelCompleted(LevelResult result) {
         showInlineLevelResult(result);
-    }
-
-    @Override
-    public void onGameOver(int finalScore) {
-        // Ergebnis-Banner wird zentral über onLevelCompleted angezeigt
-    }
-
-    @Override
-    public void onVictory(int finalScore, boolean isNewHighscore) {
-        // Ergebnis-Banner wird zentral über onLevelCompleted angezeigt
     }
 }

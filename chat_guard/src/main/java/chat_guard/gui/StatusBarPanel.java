@@ -28,7 +28,6 @@ public class StatusBarPanel extends JPanel {
         leftPanel.setOpaque(false);
 
         btnBack = createHeaderButton("Menü");
-
         lblLevel = new JLabel("Level 1");
         lblLevel.setFont(UiTheme.fontBold(16f));
         lblLevel.setForeground(UiTheme.SURFACE_WHITE);
@@ -66,7 +65,7 @@ public class StatusBarPanel extends JPanel {
         btnSheriff.setFont(UiTheme.fontBold(13f));
         btnSheriff.setFocusPainted(false);
         btnSheriff.setToolTipText("Wird freigeschaltet, sobald das Barometer 100 % erreicht.");
-        setSheriffStatus(false, false);
+        setSheriffStatus(false);
 
         btnPause = createHeaderButton("Pause");
         btnMute = createHeaderButton("Ton: An");
@@ -107,14 +106,13 @@ public class StatusBarPanel extends JPanel {
         }
     }
 
-    public void setSheriffStatus(boolean unlocked, boolean used) {
+    public void setSheriffStatus(boolean unlocked) {
+        btnSheriff.setEnabled(unlocked);
         if (unlocked) {
-            btnSheriff.setEnabled(true);
             btnSheriff.setText("Internet-Sheriff");
             btnSheriff.setBackground(UiTheme.WARNING_ORANGE);
             btnSheriff.setForeground(UiTheme.SURFACE_WHITE);
         } else {
-            btnSheriff.setEnabled(false);
             btnSheriff.setText("Sheriff (ab 100 %)");
             btnSheriff.setBackground(UiTheme.NEUTRAL_SURFACE);
             btnSheriff.setForeground(UiTheme.TEXT_MUTED);

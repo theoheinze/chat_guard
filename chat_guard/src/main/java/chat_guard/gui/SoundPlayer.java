@@ -9,10 +9,6 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Erzeugt kurze Sound-Effekte direkt im Speicher (PCM-Synthese) und spielt sie
- * nicht-blockierend im Hintergrund ab.
- */
 public class SoundPlayer {
 
     public enum SoundEffect {
@@ -32,7 +28,6 @@ public class SoundPlayer {
     private volatile boolean muted;
 
     public SoundPlayer() {
-        this.muted = false;
         this.audioExecutor = Executors.newFixedThreadPool(2, runnable -> {
             Thread t = new Thread(runnable, "chat-guard-audio");
             t.setDaemon(true);
@@ -69,8 +64,8 @@ public class SoundPlayer {
             line.start();
             line.write(pcm, 0, pcm.length);
             line.drain();
-        } catch (Exception | Error ignored) {
-            // Fehlendes Audiogerät (z. B. im Headless-Betrieb) stumm abfangen
+        } catch (Exception ignored) {
+            // Fehlendes Audiogerät (z. B. Headless-Umgebung) stumm ignorieren
         }
     }
 
@@ -83,7 +78,6 @@ public class SoundPlayer {
         soundBuffers.put(SoundEffect.LEVEL_FAILED, buildFailureCadence());
     }
 
-    // Dezenter Doppel-Pling für eingehende Chat-Nachrichten
     private byte[] buildIncomingChime() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         appendTone(out, 659.25, 65, 0.22, false);
@@ -92,30 +86,23 @@ public class SoundPlayer {
         return out.toByteArray();
     }
 
-    // Kurzer, weicher Sende-"Plopp" (schneller Tonhöhen-Anstieg mit weicher Hüllkurve)
     private byte[] buildSendPop() {
-        int durationMs = 78;
-        int samples = (int) (SAMPLE_RATE * durationMs / 1000.0);
+        int samples = (int) (SAMPLE_RATE * 78 / 1000.0);
         byte[] data = new byte[samples * 2];
         double phase = 0.0;
-        double startFreq = 360.0;
-        double endFreq = 940.0;
 
         for (int i = 0; i < samples; i++) {
             double progress = (double) i / samples;
-            double freq = startFreq + (endFreq - startFreq) * Math.pow(progress, 0.65);
+            double freq = 360.0 + (940.0 - 360.0) * Math.pow(progress, 0.65);
             phase += 2.0 * Math.PI * freq / SAMPLE_RATE;
 
-            // Weiche Glocken-Hüllkurve ohne Knacken
             double envelope = Math.sin(Math.PI * progress) * Math.exp(-1.6 * progress);
             double wave = Math.sin(phase) + 0.18 * Math.sin(2.0 * phase);
-            short sample = clampToShort(wave * envelope * 0.34);
-            writeLittleEndian(data, i * 2, sample);
+            writeLittleEndian(data, i * 2, clampToShort(wave * envelope * 0.34));
         }
         return data;
     }
 
-    // Kurzer, dezenter Fehler-Ton
     private byte[] buildErrorTone() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         appendTone(out, 295.0, 90, 0.24, false);
@@ -124,7 +111,6 @@ public class SoundPlayer {
         return out.toByteArray();
     }
 
-    // Markanter kurzer Western-/Trompeten-Dreiklang für den Internet-Sheriff
     private byte[] buildSheriffFanfare() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         appendTone(out, 523.25, 85, 0.28, true);
@@ -169,7 +155,6 @@ public class SoundPlayer {
             double progress = (double) i / samples;
             double attack = i < attackSamples ? (double) i / attackSamples : 1.0;
             double decay = Math.exp(-3.2 * progress) * (1.0 - Math.pow(progress, 6));
-            double env = attack * decay;
 
             double signal = Math.sin(2.0 * Math.PI * freqHz * t);
             if (brassy) {
@@ -180,8 +165,7 @@ public class SoundPlayer {
                 signal = 0.85 * signal + 0.15 * Math.sin(4.0 * Math.PI * freqHz * t);
             }
 
-            short sample = clampToShort(signal * env * volume);
-            writeLittleEndian(chunk, i * 2, sample);
+            writeLittleEndian(chunk, i * 2, clampToShort(signal * attack * decay * volume));
         }
         out.writeBytes(chunk);
     }

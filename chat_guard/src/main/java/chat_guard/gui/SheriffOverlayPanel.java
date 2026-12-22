@@ -12,9 +12,6 @@ import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
-/**
- * Kurzzeitiges Effekt-Overlay mit gezeichnetem Sheriff-Stern (ca. 1,2 s).
- */
 public class SheriffOverlayPanel extends JPanel {
 
     private static final int DURATION_MS = 1200;
@@ -81,11 +78,7 @@ public class SheriffOverlayPanel extends JPanel {
         int h = getHeight();
 
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha * 0.55f));
-        GradientPaint backdrop = new GradientPaint(
-                0, 0, UiTheme.PRIMARY_BLUE,
-                w, h, UiTheme.WARNING_ORANGE
-        );
-        g2.setPaint(backdrop);
+        g2.setPaint(new GradientPaint(0, 0, UiTheme.PRIMARY_BLUE, w, h, UiTheme.WARNING_ORANGE));
         g2.fillRect(0, 0, w, h);
 
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha * 0.96f));
@@ -135,11 +128,10 @@ public class SheriffOverlayPanel extends JPanel {
         }
         star.closePath();
 
-        GradientPaint starFill = new GradientPaint(
+        g2.setPaint(new GradientPaint(
                 (float) (cx - outerR), (float) (cy - outerR), UiTheme.HEADER_ACCENT,
                 (float) (cx + outerR), (float) (cy + outerR), UiTheme.WARNING_ORANGE
-        );
-        g2.setPaint(starFill);
+        ));
         g2.fill(star);
 
         g2.setStroke(new BasicStroke(2.2f));

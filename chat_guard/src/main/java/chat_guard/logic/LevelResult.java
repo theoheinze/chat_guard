@@ -17,19 +17,6 @@ public class LevelResult {
                        boolean passed,
                        int score,
                        int barometerValue,
-                       int correctMessages,
-                       int totalMessages,
-                       int stars,
-                       boolean newHighscore,
-                       String failureReason) {
-        this(level, passed, score, barometerValue, barometerValue,
-                correctMessages, totalMessages, stars, newHighscore, failureReason);
-    }
-
-    public LevelResult(int level,
-                       boolean passed,
-                       int score,
-                       int barometerValue,
                        int maxBarometerValue,
                        int correctMessages,
                        int totalMessages,
@@ -76,12 +63,11 @@ public class LevelResult {
         return totalMessages;
     }
 
-    public double getAccuracy() {
-        return totalMessages > 0 ? (double) correctMessages / totalMessages : 0.0;
-    }
-
     public int getAccuracyPercent() {
-        return (int) Math.round(getAccuracy() * 100.0);
+        if (totalMessages <= 0) {
+            return 0;
+        }
+        return (int) Math.round(((double) correctMessages / totalMessages) * 100.0);
     }
 
     public int getStars() {

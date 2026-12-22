@@ -17,9 +17,6 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.function.IntConsumer;
 
-/**
- * Levelauswahl mit Level-Titel, Bestpunktzahl, Sternen und Start-Button je Level.
- */
 public class LevelSelectPanel extends JPanel {
 
     private final JLabel lblTotalHighscore;
@@ -50,7 +47,6 @@ public class LevelSelectPanel extends JPanel {
         JPanel cardsPanel = new JPanel(new GridLayout(1, 3, 20, 0));
         cardsPanel.setOpaque(false);
         cardsPanel.setBorder(BorderFactory.createEmptyBorder(32, 36, 20, 36));
-
         cardsPanel.add(createLevelCard(1, "Level 1: Klassenchat", UiTheme.SUCCESS_GREEN, onSelectLevel));
         cardsPanel.add(createLevelCard(2, "Level 2: Gamer-Klub", UiTheme.WARNING_ORANGE, onSelectLevel));
         cardsPanel.add(createLevelCard(3, "Level 3: Multi-Chat", UiTheme.DANGER_RED, onSelectLevel));

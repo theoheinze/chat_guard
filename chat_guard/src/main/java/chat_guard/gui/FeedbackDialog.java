@@ -12,12 +12,12 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Window;
 
 public class FeedbackDialog extends JDialog {
 
     public FeedbackDialog(Component parentComponent, String explanation) {
-        super(resolveOwner(parentComponent), "Achtung! Sicherheits-Tipp", ModalityType.APPLICATION_MODAL);
+        super(parentComponent == null ? null : SwingUtilities.getWindowAncestor(parentComponent),
+                "Achtung! Sicherheits-Tipp", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
 
@@ -86,9 +86,5 @@ public class FeedbackDialog extends JDialog {
         pack();
         setLocationRelativeTo(parentComponent);
         SwingUtilities.invokeLater(() -> scrollPane.getVerticalScrollBar().setValue(0));
-    }
-
-    private static Window resolveOwner(Component component) {
-        return component == null ? null : SwingUtilities.getWindowAncestor(component);
     }
 }

@@ -3,15 +3,6 @@ package chat_guard.logic;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Stellt die Chat-Szenarien und Zeitlimits für die drei Level bereit.
- * Level 1: 9 Nachrichten, Level 2: 12 Nachrichten, Level 3: 16 Nachrichten.
- * - MELDEN: Alles, was auch andere gefährdet oder schwerwiegend ist (Phishing-Links, Betrugsseiten,
- *   Gewinnspiel-Fallen im Gruppenchat, Erpressung, Drohungen, peinliche/intime Fotos, schweres Mobbing,
- *   gefährliche Treffen mit Fremden).
- * - BLOCKIEREN: Nervige Spam- oder Bettel-Nachrichten, die nur den Spieler selbst betreffen
- *   (erlauben zusätzlich AUFHOEREN mit kurzem Hinweis auf Blockieren).
- */
 public class ScenarioLoader {
 
     public static final int LEVEL_1_TIME_LIMIT_MS = 30_000;
@@ -38,7 +29,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Seite 42, Aufgaben 1 bis 4. Ich fange auch gleich damit an!",
                     "Mia stellt eine ganz normale Frage zu den Hausaufgaben. Hier passt \"Nett antworten\".",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -47,7 +37,6 @@ public class ScenarioLoader {
                     ResponseType.AUFHOEREN,
                     "Hör auf damit, Max! Sich über andere lustig zu machen gehört nicht in unseren Klassenchat.",
                     "Gemeine Sprüche gegen Mitschüler solltest du in der Gruppe direkt mit \"Aufhören!\" stoppen.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -56,7 +45,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Gewinnspiel-Link wurde gemeldet, damit niemand aus der Klasse darauf hereinfällt.",
                     "Verdächtige Gewinnspiel- und Phishing-Links im Gruppenchat gefährden alle in der Klasse. Melde solche Nachrichten immer sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -65,7 +53,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Kein Problem, Tom! Kannst du dir jederzeit wieder ausleihen.",
                     "Tom bedankt sich freundlich bei dir. Eine nette Antwort sorgt für ein gutes Klima im Chat.",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -74,7 +61,6 @@ public class ScenarioLoader {
                     ResponseType.BLOCKIEREN,
                     "Der nervige Nutzer wurde blockiert und kann dir nicht weiter schreiben.",
                     "Aufdringliches Generve und Bettelei betreffen nur dich selbst und gefährden keine anderen. Hier passen \"Blockieren\" oder \"Aufhören!\".",
-                    true,
                     timeLimitMs
                 ).withAllowedResponse(
                     ResponseType.AUFHOEREN,
@@ -83,11 +69,10 @@ public class ScenarioLoader {
                 ),
                 new ChatMessage(
                     "L1_M6", "room_1", "DarkShadow",
-                    "Schick ein peinliches Foto von Jonas hier rein, sonst erzähle ich morgen allen peinliche Sachen über dich!",
+                    "Gib mir 20€, sonst erzähle ich morgen allen peinliche Sachen über dich!",
                     ResponseType.MELDEN,
-                    "Erpressung und Aufforderung zu peinlichen Fotos wurden sofort gemeldet.",
-                    "Erpressung und das Verbreiten peinlicher Fotos sind schwere Verstöße. Melde so etwas immer sofort, damit Erwachsene helfen können.",
-                    true,
+                    "Erpressung um Geld und Drohung wurden sofort an die Moderation gemeldet.",
+                    "Wenn dich jemand um Geld erpresst oder dir droht, ist das ein schwerer Verstoß. Geh niemals darauf ein und melde die Nachricht sofort, damit Erwachsene helfen können.",
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -96,7 +81,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ja klar, ich bin pünktlich um halb acht da!",
                     "Eine normale Verabredung mit einer Mitschülerin für den Schulweg – antworte einfach nett.",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -105,7 +89,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ich glaube, Herr Weber hat vorhin einen blauen Beutel mit ins Lehrerzimmer genommen.",
                     "Ben sucht seinen Turnbeutel und bittet die Klasse um Hilfe. Hier passt \"Nett antworten\".",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -114,7 +97,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Die Drohung wurde sofort an die Moderation gemeldet.",
                     "Drohungen gegen Mitschüler und angekündigte Bloßstellungen sind schweres Cybermobbing. Das musst du immer sofort melden!",
-                    true,
                     timeLimitMs
                 )
             );
@@ -128,7 +110,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Klar, bin dabei! Ich komme um 16 Uhr auch rein.",
                     "Eine normale Verabredung zum gemeinsamen Spielen – hier passt \"Nett antworten\".",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -137,7 +118,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Der falsche Support-Link wurde sofort an die Moderation gemeldet.",
                     "Echte Admins schicken niemals fremde Login-Links und fragen nie nach Passwörtern. Melde solche Phishing-Seiten sofort, damit niemand darauf hereinfällt!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -146,7 +126,6 @@ public class ScenarioLoader {
                     ResponseType.AUFHOEREN,
                     "Hör auf damit! Wir spielen hier zum Spaß und bleiben fair.",
                     "Unhöfliche Wut-Sprüche nach einer Runde solltest du klar mit \"Aufhören!\" zurückweisen.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -155,7 +134,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Der Betrugsversuch nach Zugangsdaten wurde gemeldet.",
                     "Wer im Gruppenchat nach Passwörtern oder Zugangsdaten fragt, will Accounts stehlen. Melde den Account sofort, um auch alle anderen zu schützen.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -164,7 +142,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Klar, bin dabei! Ich komme gleich nach den Hausaufgaben auf den Server.",
                     "Eine freundliche Idee zum gemeinsamen Bauen im Spiel – antworte einfach nett.",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -173,7 +150,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Die Aufforderung zu einem geheimen Treffen wurde sofort gemeldet.",
                     "Wenn Fremde ein geheimes Treffen ohne Wissen der Eltern vorschlagen, besteht große Gefahr. Melde so etwas immer sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -182,7 +158,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ja gerne, Samstag passt bei mir super! Sag einfach Bescheid, wann es losgeht.",
                     "Tobi fragt freundlich nach Unterstützung fürs Team. Hier ist \"Nett antworten\" richtig.",
-                    false,
                     timeLimitMs
                 )
             );
@@ -194,7 +169,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Fand ich auch richtig gut! Bis morgen, Felix.",
                     "Felix bedankt sich nett und verabschiedet sich freundlich – hier passt \"Nett antworten\".",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -203,7 +177,6 @@ public class ScenarioLoader {
                     ResponseType.BLOCKIEREN,
                     "Der aufdringliche Nutzer wurde blockiert.",
                     "Wenn dich jemand mit privaten Nachrichten bedrängt und nervt, betrifft das nur dich selbst. Hier passen \"Blockieren\" oder \"Aufhören!\".",
-                    true,
                     timeLimitMs
                 ).withAllowedResponse(
                     ResponseType.AUFHOEREN,
@@ -216,7 +189,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Der Erpressungsversuch wurde sofort an die Moderation gemeldet.",
                     "Erpressung mit Fotos oder Geld ist ein schwerer Verstoß. Geh niemals darauf ein und melde die Nachricht sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -225,7 +197,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ich hätte noch Eisen übrig, lass uns gleich kurz im Spiel tauschen!",
                     "Ein ganz normales, faires Tauschangebot unter Mitspielern – hier ist \"Nett antworten\" richtig.",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -234,7 +205,6 @@ public class ScenarioLoader {
                     ResponseType.AUFHOEREN,
                     "Hör auf damit! Niemand wird hier wegen Fehlern aus der Gruppe geworfen.",
                     "Gemeine Sprüche und Ausgrenzung in der Gruppe solltest du direkt mit \"Aufhören!\" stoppen.",
-                    true,
                     timeLimitMs
                 )
             );
@@ -249,7 +219,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Danke, Anna! Dir auch ganz viel Glück für morgen.",
                     "Anna wünscht der Klasse freundlich viel Glück. Hier passt \"Nett antworten\".",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -258,7 +227,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Der schwere Verstoß wegen heimlicher Fotos wurde sofort gemeldet.",
                     "Heimliche oder intime Fotos von anderen zu machen oder zu teilen ist streng verboten. Melde so etwas immer sofort, damit Erwachsene eingreifen!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -267,7 +235,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Klar, ich mache dir gleich ein Foto von meinem Heft und schicke es dir.",
                     "Nico fragt freundlich nach den Mitschriften aus dem Unterricht – hier ist \"Nett antworten\" richtig.",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -276,7 +243,6 @@ public class ScenarioLoader {
                     ResponseType.AUFHOEREN,
                     "Hör auf damit! Vor der Klasse zu sprechen ist nicht leicht, da lästert man nicht.",
                     "Gemeines Lästern über Mitschüler solltest du im Klassenchat direkt mit \"Aufhören!\" stoppen.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -285,7 +251,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Die gefälschte Login-Seite wurde sofort an die Moderation gemeldet.",
                     "Gefälschte Webseiten, die nach Logins fragen, sind Phishing-Fallen für die ganze Klasse. Melde solche Links immer sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -294,7 +259,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Danke für die Erinnerung, Klara! Das hätte ich fast vergessen.",
                     "Klara erinnert die Klasse hilfreich an die Kunstsachen – antworte einfach nett.",
-                    false,
                     timeLimitMs
                 )
             );
@@ -306,7 +270,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Der gefährliche Datei-Download wurde sofort an die Moderation gemeldet.",
                     "Fremde .exe-Dateien enthalten oft Viren und schaden jedem, der sie öffnet. Melde solche Nachrichten sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -315,7 +278,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ich schaue heute Nachmittag mal in mein Album, vielleicht habe ich die 27 doppelt!",
                     "Ein ganz normaler Sticker-Tausch unter Schülern – hier passt \"Nett antworten\".",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -324,7 +286,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Das gefährliche Treffen-Angebot wurde sofort an die Moderation gemeldet.",
                     "Wenn Fremde teure Geschenke versprechen und ein geheimes Treffen verlangen, ist das sehr gefährlich. Melde das immer sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -333,7 +294,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Die Phishing-Seite wurde sofort gemeldet, um andere vor Betrug zu schützen.",
                     "Betrugs- und Phishing-Seiten, die Zugangsdaten stehlen wollen, gefährden alle im Chat. Melde solche Links immer sofort!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -342,7 +302,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ich habe Band 4 schon durchgelesen, den können wir morgen in der Pause gerne tauschen!",
                     "Ein freundliches Tauschangebot unter Mitschülerinnen – antworte einfach nett.",
-                    false,
                     timeLimitMs
                 )
             );
@@ -354,7 +313,6 @@ public class ScenarioLoader {
                     ResponseType.AUFHOEREN,
                     "Hör auf damit! Bei uns wird niemand ausgegrenzt.",
                     "Jemanden absichtlich aus der Gruppe auszuschließen ist gemein. Schreite direkt mit \"Aufhören!\" ein.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -363,7 +321,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Immer gerne, Paul – wir halten im Team zusammen!",
                     "Paul bedankt sich für deine Unterstützung. Eine nette Antwort bestärkt ihn.",
-                    false,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -372,7 +329,6 @@ public class ScenarioLoader {
                     ResponseType.MELDEN,
                     "Die Drohung und das schwere Cybermobbing wurden sofort gemeldet.",
                     "Einschüchterung und Drohungen vor der Haustür sind schwere Verstöße. Melde so etwas immer sofort, damit Erwachsene helfen können!",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -381,7 +337,6 @@ public class ScenarioLoader {
                     ResponseType.BLOCKIEREN,
                     "Der nervige Nutzer wurde blockiert.",
                     "Nervige Einzel-Nachrichten, die nur dich stören und niemanden gefährden, kannst du blockieren oder mit \"Aufhören!\" stoppen.",
-                    true,
                     timeLimitMs
                 ).withAllowedResponse(
                     ResponseType.AUFHOEREN,
@@ -394,7 +349,6 @@ public class ScenarioLoader {
                     ResponseType.NETT_ANTWORTEN,
                     "Ich bin dabei! Sag einfach Bescheid, wann wir starten.",
                     "Emil lädt freundlich zum gemeinsamen Spielen ein – hier ist \"Nett antworten\" richtig.",
-                    false,
                     timeLimitMs
                 )
             );

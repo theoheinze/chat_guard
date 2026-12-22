@@ -1,31 +1,35 @@
 package chat_guard.gui;
 
 import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
-/**
- * Eigenständiges Startfenster für die lokale Ausführung von Chat-Guard.
- */
 public class ChatGuardWindow extends JFrame {
 
     private final ChatGuardMainPanel mainPanel;
+    private final Runnable onExit;
+    private boolean exited;
 
     public ChatGuardWindow() {
+        this(null);
+    }
+
+    public ChatGuardWindow(Runnable onExit) {
         super("Chat-Guard (darkIT)");
+        this.onExit = onExit;
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(1024, 768));
         setPreferredSize(new Dimension(1024, 768));
 
-        this.mainPanel = new ChatGuardMainPanel(this::dispose);
+        this.mainPanel = new ChatGuardMainPanel(this::handleExit);
         setContentPane(mainPanel);
 
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                mainPanel.cleanup();
+                handleExit();
             }
         });
 
@@ -33,10 +37,15 @@ public class ChatGuardWindow extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            ChatGuardWindow window = new ChatGuardWindow();
-            window.setVisible(true);
-        });
+    private void handleExit() {
+        if (exited) {
+            return;
+        }
+        exited = true;
+        mainPanel.cleanup();
+        dispose();
+        if (onExit != null) {
+            onExit.run();
+        }
     }
 }

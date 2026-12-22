@@ -10,22 +10,16 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Zentrale Farbpalette und Schriftart-Verwaltung für alle GUI-Komponenten von Chat-Guard.
- * Jede Signalfarbe existiert genau einmal; helle Flächenfarben werden direkt daraus abgeleitet.
- */
 public final class UiTheme {
 
     public static final String FONT_REGULAR_RESOURCE = "/fonts/Rubik-Regular.ttf";
     public static final String FONT_BOLD_RESOURCE = "/fonts/Rubik-Bold.ttf";
 
-    // Vier feste Grundfarben (jeweils genau ein Farbton)
     public static final Color PRIMARY_BLUE = new Color(31, 78, 121);
     public static final Color SUCCESS_GREEN = new Color(38, 138, 62);
     public static final Color WARNING_ORANGE = new Color(214, 118, 22);
     public static final Color DANGER_RED = new Color(198, 55, 47);
 
-    // Schlichte Neutraltöne für Hintergründe, Flächen, Rahmen und Text
     public static final Color SURFACE_WHITE = Color.WHITE;
     public static final Color BACKGROUND_LIGHT = new Color(243, 245, 248);
     public static final Color NEUTRAL_SURFACE = new Color(227, 231, 237);
@@ -33,7 +27,6 @@ public final class UiTheme {
     public static final Color TEXT_MUTED = new Color(90, 100, 112);
     public static final Color TEXT_DARK = new Color(34, 40, 49);
 
-    // Dezente Flächen- und Kontrasttöne, direkt aus den vier Grundfarben abgeleitet
     public static final Color TINT_BLUE = tint(PRIMARY_BLUE, 0.11);
     public static final Color TINT_GREEN = tint(SUCCESS_GREEN, 0.11);
     public static final Color TINT_ORANGE = tint(WARNING_ORANGE, 0.12);
@@ -85,10 +78,7 @@ public final class UiTheme {
         return BASE_REGULAR.getFamily();
     }
 
-    /**
-     * Mischt eine Grundfarbe dezent mit Weiß (weight = Anteil der Grundfarbe zwischen 0 und 1).
-     */
-    public static Color tint(Color base, double weight) {
+    private static Color tint(Color base, double weight) {
         double w = Math.max(0.0, Math.min(1.0, weight));
         int r = (int) Math.round(base.getRed() * w + 255 * (1.0 - w));
         int g = (int) Math.round(base.getGreen() * w + 255 * (1.0 - w));
@@ -96,9 +86,6 @@ public final class UiTheme {
         return new Color(r, g, b);
     }
 
-    /**
-     * Gibt dieselbe Grundfarbe mit angepasster Deckkraft zurück.
-     */
     public static Color withAlpha(Color base, int alpha) {
         int clamped = Math.max(0, Math.min(255, alpha));
         return new Color(base.getRed(), base.getGreen(), base.getBlue(), clamped);
@@ -106,10 +93,7 @@ public final class UiTheme {
 
     private static Font loadResourceFont(String resourcePath) {
         try (InputStream stream = UiTheme.class.getResourceAsStream(resourcePath)) {
-            if (stream == null) {
-                return null;
-            }
-            return Font.createFont(Font.TRUETYPE_FONT, stream);
+            return stream == null ? null : Font.createFont(Font.TRUETYPE_FONT, stream);
         } catch (IOException | FontFormatException ignored) {
             return null;
         }
@@ -119,7 +103,7 @@ public final class UiTheme {
         try {
             GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(font);
         } catch (Exception ignored) {
-            // Im Headless-Modus oder bei eingeschränkter Grafik-Umgebung genügt das direkte Ableiten
+            // Headless-Umgebung: Font lässt sich dennoch direkt ableiten
         }
     }
 

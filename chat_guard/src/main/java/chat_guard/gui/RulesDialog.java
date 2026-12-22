@@ -12,12 +12,12 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Window;
 
 public class RulesDialog extends JDialog {
 
     public RulesDialog(Component parentComponent) {
-        super(resolveOwner(parentComponent), "Spielregeln – Chat-Guard", ModalityType.APPLICATION_MODAL);
+        super(parentComponent == null ? null : SwingUtilities.getWindowAncestor(parentComponent),
+                "Spielregeln – Chat-Guard", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(true);
         setMinimumSize(new Dimension(520, 380));
@@ -107,9 +107,5 @@ public class RulesDialog extends JDialog {
         pack();
         setLocationRelativeTo(parentComponent);
         SwingUtilities.invokeLater(() -> scrollPane.getVerticalScrollBar().setValue(0));
-    }
-
-    private static Window resolveOwner(Component component) {
-        return component == null ? null : SwingUtilities.getWindowAncestor(component);
     }
 }

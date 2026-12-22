@@ -7,10 +7,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
-/**
- * Speichert Bestpunktzahl und beste Sternenwertung pro Level (1 bis 3).
- * Der Gesamt-Highscore ist die Summe der Bestpunktzahlen aller drei Level.
- */
 public class HighscoreManager {
 
     public static final int LEVEL_COUNT = 3;
@@ -49,15 +45,6 @@ public class HighscoreManager {
         return sum;
     }
 
-    public int getHighscore() {
-        return getTotalHighscore();
-    }
-
-    /**
-     * Aktualisiert Bestpunktzahl und Sterne für das jeweilige Level, falls verbessert.
-     *
-     * @return {@code true}, wenn eine neue Bestpunktzahl für dieses Level erreicht wurde
-     */
     public boolean saveLevelResult(int level, int score, int stars) {
         int idx = toIndex(level);
         if (idx < 0) {
@@ -101,8 +88,7 @@ public class HighscoreManager {
                     continue;
                 }
                 String key = line.substring(0, sep).trim();
-                String valueText = line.substring(sep + 1).trim();
-                int value = Math.max(0, Integer.parseInt(valueText));
+                int value = Math.max(0, Integer.parseInt(line.substring(sep + 1).trim()));
 
                 for (int level = 1; level <= LEVEL_COUNT; level++) {
                     if (key.equals("level" + level + ".score")) {
@@ -113,7 +99,7 @@ public class HighscoreManager {
                 }
             }
         } catch (IOException | NumberFormatException ignored) {
-            // Beschädigte oder alte Dateien dürfen keinen Absturz auslösen
+            // Beschädigte oder alte Dateien ignorieren
         }
     }
 

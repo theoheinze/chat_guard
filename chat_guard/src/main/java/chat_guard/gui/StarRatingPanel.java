@@ -8,9 +8,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
 
-/**
- * Zeichnet 3 Sterne (0 bis 3 gefüllt) per Graphics2D ohne Emoji-Zeichen.
- */
 public class StarRatingPanel extends JPanel {
 
     private int stars;
@@ -18,21 +15,15 @@ public class StarRatingPanel extends JPanel {
 
     public StarRatingPanel(int starSize) {
         this.starSize = starSize;
-        this.stars = 0;
         setOpaque(false);
-        int width = starSize * 3 + 24;
-        int height = starSize + 8;
-        setPreferredSize(new Dimension(width, height));
-        setMinimumSize(new Dimension(width, height));
+        Dimension size = new Dimension(starSize * 3 + 24, starSize + 8);
+        setPreferredSize(size);
+        setMinimumSize(size);
     }
 
     public void setStars(int stars) {
         this.stars = Math.max(0, Math.min(3, stars));
         repaint();
-    }
-
-    public int getStars() {
-        return stars;
     }
 
     @Override

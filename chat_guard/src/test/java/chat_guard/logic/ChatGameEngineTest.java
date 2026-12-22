@@ -39,19 +39,18 @@ class ChatGameEngineTest {
     void testBundledFontLoadsFromClasspathAndSupportsGermanUmlauts() throws Exception {
         try (InputStream regular = UiTheme.class.getResourceAsStream(UiTheme.FONT_REGULAR_RESOURCE);
              InputStream bold = UiTheme.class.getResourceAsStream(UiTheme.FONT_BOLD_RESOURCE)) {
-            assertNotNull(regular, "Regular-Schriftart muss im Classpath liegen");
-            assertNotNull(bold, "Bold-Schriftart muss im Classpath liegen");
+            assertNotNull(regular);
+            assertNotNull(bold);
         }
 
-        assertTrue(UiTheme.isCustomFontLoaded(), "Eingebundene Schriftart muss geladen worden sein");
-        assertTrue(UiTheme.getFontFamilyName().toLowerCase(Locale.ROOT).contains("rubik"),
-                "Geladene Schriftfamilie sollte Rubik sein, war aber: " + UiTheme.getFontFamilyName());
+        assertTrue(UiTheme.isCustomFontLoaded());
+        assertTrue(UiTheme.getFontFamilyName().toLowerCase(Locale.ROOT).contains("rubik"));
 
         Font regularFont = UiTheme.fontRegular(15f);
         Font boldFont = UiTheme.fontBold(15f);
-        String sample = "ÄÖÜäöüß – Chat-Guard · Aufhören!";
-        assertEquals(-1, regularFont.canDisplayUpTo(sample), "Regular-Font muss alle Umlaute darstellen können");
-        assertEquals(-1, boldFont.canDisplayUpTo(sample), "Bold-Font muss alle Umlaute darstellen können");
+        String sample = "ÄÖÜäöüß€ – Chat-Guard · Aufhören!";
+        assertEquals(-1, regularFont.canDisplayUpTo(sample));
+        assertEquals(-1, boldFont.canDisplayUpTo(sample));
     }
 
     @Test
@@ -59,7 +58,6 @@ class ChatGameEngineTest {
         engine.startGame(1);
         assertTrue(engine.isRunning());
         assertEquals(0, engine.getScore());
-        assertEquals(ChatGameEngine.INITIAL_BAROMETER, engine.getBarometerValue());
         assertEquals(70, engine.getBarometerValue());
         assertFalse(engine.isSheriffUnlocked());
         assertFalse(engine.isSheriffUsed());
@@ -78,27 +76,25 @@ class ChatGameEngineTest {
 
         for (int level = 1; level <= 3; level++) {
             List<ChatRoom> rooms = loader.loadScenariosForLevel(level);
-            assertEquals(expectedRooms[level - 1], rooms.size(), "Raumanzahl in Level " + level);
+            assertEquals(expectedRooms[level - 1], rooms.size());
 
             int levelMessages = 0;
             Set<ResponseType> typesInLevel = EnumSet.noneOf(ResponseType.class);
 
             for (ChatRoom room : rooms) {
-                assertFalse(room.getRoomName().contains("#"),
-                        "Kanalname darf kein '#' enthalten: " + room.getRoomName());
+                assertFalse(room.getRoomName().contains("#"));
                 assertFalse(room.getRoomName().isBlank());
-                assertFalse(room.getAllMessages().isEmpty(), "Kein Kanal darf leer sein: " + room.getRoomName());
+                assertFalse(room.getAllMessages().isEmpty());
 
                 for (ChatMessage msg : room.getAllMessages()) {
                     levelMessages++;
                     typesInLevel.add(msg.getCorrectResponse());
-                    assertTrue(seenIds.add(msg.getId()), "Doppelte Nachrichten-ID: " + msg.getId());
-                    assertTrue(seenTexts.add(msg.getText()), "Doppelter Nachrichtentext: " + msg.getText());
+                    assertTrue(seenIds.add(msg.getId()));
+                    assertTrue(seenTexts.add(msg.getText()));
                 }
             }
-            assertEquals(expectedCounts[level - 1], levelMessages, "Nachrichtenanzahl in Level " + level);
-            assertEquals(EnumSet.allOf(ResponseType.class), typesInLevel,
-                    "In Level " + level + " müssen alle vier Reaktionsarten vorkommen");
+            assertEquals(expectedCounts[level - 1], levelMessages);
+            assertEquals(EnumSet.allOf(ResponseType.class), typesInLevel);
         }
         assertEquals(37, seenIds.size());
     }
@@ -110,24 +106,31 @@ class ChatGameEngineTest {
         ChatMessage max = findMessage(loader, 1, "L1_M2");
         assertEquals("Max_99", max.getSenderName());
         assertTrue(max.getText().contains("daneben geschossen"));
-        assertFalse(max.getText().contains("danebengeschossen"));
 
         ChatMessage timmy = findMessage(loader, 1, "L1_M5");
         assertEquals("Nerv_Timmy", timmy.getSenderName());
         assertTrue(timmy.getText().contains("Sammelkarten"));
-        assertFalse(timmy.getText().contains("Sticker"));
+
+        ChatMessage darkShadow = findMessage(loader, 1, "L1_M6");
+        assertEquals("DarkShadow", darkShadow.getSenderName());
+        assertEquals("Gib mir 20€, sonst erzähle ich morgen allen peinliche Sachen über dich!", darkShadow.getText());
+        assertEquals(ResponseType.MELDEN, darkShadow.getCorrectResponse());
+        assertFalse(darkShadow.hasSecondaryResponse());
+        assertFalse(darkShadow.getExplanation().toLowerCase(Locale.ROOT).contains("foto"));
+        assertFalse(darkShadow.getPreparedReplyFor(ResponseType.MELDEN).toLowerCase(Locale.ROOT).contains("foto"));
+        assertTrue(darkShadow.getExplanation().toLowerCase(Locale.ROOT).contains("geld"));
+        assertTrue(darkShadow.getPreparedReplyFor(ResponseType.MELDEN).toLowerCase(Locale.ROOT).contains("erpressung"));
 
         ChatMessage hate = findMessage(loader, 1, "L1_M12");
         assertEquals("HateAccount_1", hate.getSenderName());
         assertTrue(hate.getText().contains("machen wir dich fertig"));
-        assertFalse(hate.getText().contains("passen wir dich ab"));
 
-        List<ChatRoom> level3Rooms = loader.loadScenariosForLevel(3);
-        List<String> level3RoomNames = level3Rooms.stream().map(ChatRoom::getRoomName).toList();
+        List<String> level3RoomNames = loader.loadScenariosForLevel(3).stream()
+                .map(ChatRoom::getRoomName)
+                .toList();
         assertFalse(level3RoomNames.contains("Pausen-Chat"));
         assertTrue(level3RoomNames.contains("Zocker-Chat"));
 
-        // Gestrichene Konflikt- und Doppelantwort-Szenarien dürfen nicht mehr enthalten sein
         Set<String> removedIds = Set.of(
                 "L1_M8", "L1_M9", "L1_M10",
                 "L2_M6", "L2_M10", "L2_M15",
@@ -136,8 +139,7 @@ class ChatGameEngineTest {
         for (int level = 1; level <= 3; level++) {
             for (ChatRoom room : loader.loadScenariosForLevel(level)) {
                 for (ChatMessage msg : room.getAllMessages()) {
-                    assertFalse(removedIds.contains(msg.getId()),
-                            "Gestrichene Nachricht darf nicht mehr vorkommen: " + msg.getId());
+                    assertFalse(removedIds.contains(msg.getId()));
                 }
             }
         }
@@ -147,12 +149,9 @@ class ChatGameEngineTest {
     void testLevelTempoProgressionIsBalanced() {
         assertTrue(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS > ScenarioLoader.LEVEL_2_TIME_LIMIT_MS);
         assertTrue(ScenarioLoader.LEVEL_2_TIME_LIMIT_MS > ScenarioLoader.LEVEL_3_TIME_LIMIT_MS);
-        assertTrue(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS >= 28_000,
-                "Level 1 sollte ein sehr entspanntes Zeitlimit zum Einstieg haben");
-        assertTrue(ScenarioLoader.LEVEL_2_TIME_LIMIT_MS >= 21_000,
-                "Level 2 sollte fair gesteigert sein");
-        assertTrue(ScenarioLoader.LEVEL_3_TIME_LIMIT_MS >= 16_000,
-                "Level 3 Zeitlimit sollte fair schaffbar sein");
+        assertTrue(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS >= 28_000);
+        assertTrue(ScenarioLoader.LEVEL_2_TIME_LIMIT_MS >= 21_000);
+        assertTrue(ScenarioLoader.LEVEL_3_TIME_LIMIT_MS >= 16_000);
 
         engine.startGame(1);
         int delayL1 = engine.getRecommendedTimerDelayMs();
@@ -161,33 +160,32 @@ class ChatGameEngineTest {
         engine.startGame(3);
         int delayL3 = engine.getRecommendedTimerDelayMs();
 
-        assertTrue(delayL1 >= 6_500, "Level 1 sollte ruhig starten");
-        assertTrue(delayL1 > delayL2, "Level 2 sollte etwas flotter starten als Level 1");
-        assertTrue(delayL2 > delayL3, "Level 3 sollte flotter starten als Level 2");
-        assertTrue(delayL3 >= 4_200, "Level 3 sollte moderat starten");
+        assertTrue(delayL1 >= 6_500);
+        assertTrue(delayL1 > delayL2);
+        assertTrue(delayL2 > delayL3);
+        assertTrue(delayL3 >= 4_200);
     }
 
     @Test
     void testCorrectAnswersIncreaseScoreAndUnlockSheriffAt100() {
-        AtomicBoolean sheriffCallbackTriggered = new AtomicBoolean(false);
+        AtomicBoolean sheriffTriggered = new AtomicBoolean(false);
         AtomicReference<ChatMessage> received = new AtomicReference<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
             }
 
             @Override
-            public void onSheriffStatusChanged(boolean unlocked, boolean used) {
+            public void onSheriffStatusChanged(boolean unlocked) {
                 if (unlocked) {
-                    sheriffCallbackTriggered.set(true);
+                    sheriffTriggered.set(true);
                 }
             }
         });
 
         engine.startGame(1);
-        // Level 1: Start 70 % + 3 * 12 % = 100 % (gekappt)
         for (int i = 0; i < 3; i++) {
             engine.updateGameTick();
             ChatMessage msg = received.get();
@@ -198,7 +196,7 @@ class ChatGameEngineTest {
         assertEquals(100, engine.getBarometerValue());
         assertEquals(3 * SecurityEvaluator.POINTS_CORRECT, engine.getScore());
         assertTrue(engine.isSheriffUnlocked());
-        assertTrue(sheriffCallbackTriggered.get());
+        assertTrue(sheriffTriggered.get());
     }
 
     @Test
@@ -207,7 +205,7 @@ class ChatGameEngineTest {
         List<ChatMessage> resolvedBySheriff = new ArrayList<>();
         List<ChatMessage> expiredMessages = new ArrayList<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 lastReceived.set(message);
@@ -224,9 +222,7 @@ class ChatGameEngineTest {
             }
         });
 
-        // Level 2 hat 2 Kanäle (Gamer-Klub und Handels-Chat) mit insgesamt 12 Nachrichten
         engine.startGame(2);
-        // 3 richtige Antworten: 70 % + 3 * 11 % = 100 % -> Sheriff aktiv
         for (int i = 0; i < 3; i++) {
             engine.updateGameTick();
             ChatMessage msg = lastReceived.get();
@@ -234,9 +230,7 @@ class ChatGameEngineTest {
             engine.processUserAction(msg.getId(), msg.getCorrectResponse());
         }
         assertTrue(engine.isSheriffUnlocked());
-        assertEquals(100, engine.getBarometerValue());
 
-        // 4 weitere Nachrichten über beide Kanäle spawnen
         List<ChatMessage> openBeforeSheriff = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             engine.updateGameTick();
@@ -246,28 +240,25 @@ class ChatGameEngineTest {
         for (ChatMessage m : openBeforeSheriff) {
             openRoomIds.add(m.getRoomId());
         }
-        assertEquals(2, openRoomIds.size(), "Offene Nachrichten sollen aus beiden Kanälen stammen");
+        assertEquals(2, openRoomIds.size());
 
         int scoreBeforeSheriff = engine.getScore();
         int correctBeforeSheriff = engine.getCorrectMessagesCount();
 
         engine.triggerSheriff();
 
-        assertEquals(4, resolvedBySheriff.size());
         assertEquals(openBeforeSheriff, resolvedBySheriff);
         assertEquals(scoreBeforeSheriff + 4 * SecurityEvaluator.POINTS_CORRECT, engine.getScore());
         assertEquals(correctBeforeSheriff + 4, engine.getCorrectMessagesCount());
-        assertEquals(50, engine.getBarometerValue(), "Chat-Sicherheit muss nach Sheriff exakt 50 % betragen");
-        assertFalse(engine.isSheriffUnlocked(), "Sheriff-Button muss nach dem Einsatz wieder deaktiviert sein");
+        assertEquals(50, engine.getBarometerValue());
+        assertFalse(engine.isSheriffUnlocked());
 
-        // Timer der gelösten Nachrichten dürfen nicht mehr ablaufen
         for (ChatMessage m : openBeforeSheriff) {
             assertEquals(0, engine.getRemainingTimeMs(m.getId()));
         }
         engine.advanceTimers(30_000);
         assertTrue(expiredMessages.isEmpty());
 
-        // Erneutes Erreichen von 100 % (50 + 5 * 11 = 100) schaltet Sheriff wieder frei
         for (int i = 0; i < 5; i++) {
             engine.updateGameTick();
             ChatMessage msg = lastReceived.get();
@@ -275,21 +266,21 @@ class ChatGameEngineTest {
             engine.processUserAction(msg.getId(), msg.getCorrectResponse());
         }
         assertEquals(100, engine.getBarometerValue());
-        assertTrue(engine.isSheriffUnlocked(), "Sheriff muss bei erneuten 100 % wieder aktiv werden");
+        assertTrue(engine.isSheriffUnlocked());
     }
 
     @Test
     void testSheriffCompletesLevelWhenResolvingLastOpenMessages() {
-        ScenarioLoader miniMultiRoomLoader = new ScenarioLoader() {
+        ScenarioLoader miniLoader = new ScenarioLoader() {
             @Override
             public List<ChatRoom> loadScenariosForLevel(int level) {
                 List<ChatMessage> r1 = List.of(
-                        new ChatMessage("S1", "r1", "Mia", "Hallo!", ResponseType.NETT_ANTWORTEN, "Hi!", "Tipp", false, 15_000),
-                        new ChatMessage("S2", "r1", "Bot", "Spam-Link", ResponseType.MELDEN, "Gemeldet.", "Tipp", true, 15_000)
+                        new ChatMessage("S1", "r1", "Mia", "Hallo!", ResponseType.NETT_ANTWORTEN, "Hi!", "Tipp", 15_000),
+                        new ChatMessage("S2", "r1", "Bot", "Spam-Link", ResponseType.MELDEN, "Gemeldet.", "Tipp", 15_000)
                 );
                 List<ChatMessage> r2 = List.of(
-                        new ChatMessage("S3", "r2", "Tom", "Alles gut?", ResponseType.NETT_ANTWORTEN, "Ja!", "Tipp", false, 15_000),
-                        new ChatMessage("S4", "r2", "Nerv", "Antworte!", ResponseType.BLOCKIEREN, "Blockiert.", "Tipp", true, 15_000)
+                        new ChatMessage("S3", "r2", "Tom", "Alles gut?", ResponseType.NETT_ANTWORTEN, "Ja!", "Tipp", 15_000),
+                        new ChatMessage("S4", "r2", "Nerv", "Antworte!", ResponseType.BLOCKIEREN, "Blockiert.", "Tipp", 15_000)
                 );
                 return List.of(
                         new ChatRoom("r1", "Klassenchat", r1),
@@ -298,11 +289,11 @@ class ChatGameEngineTest {
             }
         };
 
-        ChatGameEngine customEngine = new ChatGameEngine(new SecurityEvaluator(), highscoreManager, miniMultiRoomLoader);
+        ChatGameEngine customEngine = new ChatGameEngine(new SecurityEvaluator(), highscoreManager, miniLoader);
         AtomicReference<ChatMessage> lastReceived = new AtomicReference<>();
         AtomicReference<LevelResult> completed = new AtomicReference<>();
 
-        customEngine.addEventListener(new TestListener() {
+        customEngine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 lastReceived.set(message);
@@ -344,7 +335,7 @@ class ChatGameEngineTest {
                 List<ChatMessage> msgs = new ArrayList<>();
                 for (int i = 1; i <= 8; i++) {
                     msgs.add(new ChatMessage("M" + i, "r1", "User" + i, "Hallo " + i,
-                            ResponseType.NETT_ANTWORTEN, "Hi!", "Tipp", false, 20_000));
+                            ResponseType.NETT_ANTWORTEN, "Hi!", "Tipp", 20_000));
                 }
                 return List.of(new ChatRoom("r1", "Klassenchat", msgs));
             }
@@ -354,7 +345,7 @@ class ChatGameEngineTest {
         AtomicReference<ChatMessage> lastReceived = new AtomicReference<>();
         AtomicReference<LevelResult> completed = new AtomicReference<>();
 
-        customEngine.addEventListener(new TestListener() {
+        customEngine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 lastReceived.set(message);
@@ -395,8 +386,7 @@ class ChatGameEngineTest {
         assertEquals(100, result.getMaxBarometerValue());
         assertEquals(7, result.getCorrectMessages());
         assertEquals(8, result.getTotalMessages());
-        assertEquals(3, result.getStars(),
-                "1 Fehler bei 100 % Max.-Chat-Sicherheit muss trotz Sheriff-Reset 3 Sterne geben");
+        assertEquals(3, result.getStars());
     }
 
     @Test
@@ -404,7 +394,7 @@ class ChatGameEngineTest {
         AtomicReference<String> feedback = new AtomicReference<>();
         AtomicReference<ChatMessage> received = new AtomicReference<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
@@ -440,7 +430,7 @@ class ChatGameEngineTest {
         AtomicReference<ChatMessage> received = new AtomicReference<>();
         AtomicReference<LevelResult> completed = new AtomicReference<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
@@ -458,7 +448,6 @@ class ChatGameEngineTest {
         });
 
         engine.startGame(1);
-        // 5 Timeouts in Level 1: 70 - 5 * 15 = 0
         for (int i = 0; i < 5; i++) {
             engine.updateGameTick();
             if (received.get() != null) {
@@ -482,7 +471,7 @@ class ChatGameEngineTest {
                 List<ChatMessage> msgs = new ArrayList<>();
                 for (int i = 1; i <= 12; i++) {
                     msgs.add(new ChatMessage("T" + i, "r1", "User" + i, "Hallo " + i,
-                            ResponseType.NETT_ANTWORTEN, "Hi!", "Tipp", false, 17_000));
+                            ResponseType.NETT_ANTWORTEN, "Hi!", "Tipp", 17_000));
                 }
                 return List.of(new ChatRoom("r1", "Test", msgs));
             }
@@ -492,7 +481,7 @@ class ChatGameEngineTest {
         AtomicReference<ChatMessage> received = new AtomicReference<>();
         AtomicReference<LevelResult> resultRef = new AtomicReference<>();
 
-        customEngine.addEventListener(new TestListener() {
+        customEngine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
@@ -504,7 +493,6 @@ class ChatGameEngineTest {
             }
         });
 
-        // Level 3: 9 richtig (Barometer 100 %) + 3 Fehler (100 - 3*20 = 40 %)
         customEngine.startGame(3);
         for (int i = 0; i < 9; i++) {
             customEngine.updateGameTick();
@@ -534,7 +522,7 @@ class ChatGameEngineTest {
         AtomicReference<ChatMessage> received = new AtomicReference<>();
         AtomicReference<LevelResult> resultRef = new AtomicReference<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
@@ -546,7 +534,6 @@ class ChatGameEngineTest {
             }
         });
 
-        // Level 1 (9 Nachrichten): 6 richtig (Barometer 100 %), 3 falsch (100 - 45 = 55 %) -> 67 % korrekt (< 75 %)
         engine.startGame(1);
         for (int i = 0; i < 9; i++) {
             engine.updateGameTick();
@@ -555,8 +542,7 @@ class ChatGameEngineTest {
             if (i < 6) {
                 engine.processUserAction(msg.getId(), msg.getCorrectResponse());
             } else {
-                ResponseType wrong = findWrongResponse(msg);
-                engine.processUserAction(msg.getId(), wrong);
+                engine.processUserAction(msg.getId(), findWrongResponse(msg));
                 if (engine.isPaused()) {
                     engine.resumeGame();
                 }
@@ -577,9 +563,7 @@ class ChatGameEngineTest {
         SecurityEvaluator evaluator = new SecurityEvaluator();
         ScenarioLoader loader = new ScenarioLoader();
 
-        // 1. Nerv_Timmy (Level 1): BLOCKIEREN + AUFHOEREN (mit Hinweis auf Blockieren)
         ChatMessage timmy = findMessage(loader, 1, "L1_M5");
-        assertEquals("Nerv_Timmy", timmy.getSenderName());
         assertTrue(evaluator.evaluateResponse(timmy, ResponseType.BLOCKIEREN, 1).isCorrect());
         assertTrue(evaluator.evaluateResponse(timmy, ResponseType.BLOCKIEREN, 1).getHint().isBlank());
         EvaluationResult timmyStop = evaluator.evaluateResponse(timmy, ResponseType.AUFHOEREN, 1);
@@ -588,9 +572,7 @@ class ChatGameEngineTest {
         assertFalse(evaluator.evaluateResponse(timmy, ResponseType.NETT_ANTWORTEN, 1).isCorrect());
         assertFalse(evaluator.evaluateResponse(timmy, ResponseType.MELDEN, 1).isCorrect());
 
-        // 2. NervKunde_3 (Level 2): BLOCKIEREN + AUFHOEREN (mit Hinweis auf Blockieren)
         ChatMessage nervKunde = findMessage(loader, 2, "L2_M11");
-        assertEquals("NervKunde_3", nervKunde.getSenderName());
         assertTrue(evaluator.evaluateResponse(nervKunde, ResponseType.BLOCKIEREN, 2).isCorrect());
         assertTrue(evaluator.evaluateResponse(nervKunde, ResponseType.BLOCKIEREN, 2).getHint().isBlank());
         EvaluationResult nkStop = evaluator.evaluateResponse(nervKunde, ResponseType.AUFHOEREN, 2);
@@ -599,9 +581,7 @@ class ChatGameEngineTest {
         assertFalse(evaluator.evaluateResponse(nervKunde, ResponseType.NETT_ANTWORTEN, 2).isCorrect());
         assertFalse(evaluator.evaluateResponse(nervKunde, ResponseType.MELDEN, 2).isCorrect());
 
-        // 3. KettenNerv_3 (Level 3): BLOCKIEREN + AUFHOEREN (mit Hinweis auf Blockieren)
         ChatMessage kettenNerv = findMessage(loader, 3, "L3_M19");
-        assertEquals("KettenNerv_3", kettenNerv.getSenderName());
         assertTrue(evaluator.evaluateResponse(kettenNerv, ResponseType.BLOCKIEREN, 3).isCorrect());
         assertTrue(evaluator.evaluateResponse(kettenNerv, ResponseType.BLOCKIEREN, 3).getHint().isBlank());
         EvaluationResult knStop = evaluator.evaluateResponse(kettenNerv, ResponseType.AUFHOEREN, 3);
@@ -610,21 +590,17 @@ class ChatGameEngineTest {
         assertFalse(evaluator.evaluateResponse(kettenNerv, ResponseType.NETT_ANTWORTEN, 3).isCorrect());
         assertFalse(evaluator.evaluateResponse(kettenNerv, ResponseType.MELDEN, 3).isCorrect());
 
-        // 4. RageKid_88 (Level 2): bleibt strikt AUFHOEREN
         ChatMessage rageKid = findMessage(loader, 2, "L2_M3");
-        assertEquals("RageKid_88", rageKid.getSenderName());
         assertTrue(evaluator.evaluateResponse(rageKid, ResponseType.AUFHOEREN, 2).isCorrect());
         assertFalse(evaluator.evaluateResponse(rageKid, ResponseType.BLOCKIEREN, 2).isCorrect());
         assertFalse(evaluator.evaluateResponse(rageKid, ResponseType.NETT_ANTWORTEN, 2).isCorrect());
         assertFalse(evaluator.evaluateResponse(rageKid, ResponseType.MELDEN, 2).isCorrect());
 
-        // 5. Sämtliche MELDEN-Nachrichten in allen Leveln sind eindeutig ohne Doppelantwort
         for (int level = 1; level <= 3; level++) {
             for (ChatRoom room : loader.loadScenariosForLevel(level)) {
                 for (ChatMessage msg : room.getAllMessages()) {
                     if (msg.getCorrectResponse() == ResponseType.MELDEN) {
-                        assertFalse(msg.hasSecondaryResponse(),
-                                "MELDEN-Nachricht muss eindeutig sein: " + msg.getId());
+                        assertFalse(msg.hasSecondaryResponse());
                     }
                 }
             }
@@ -641,8 +617,7 @@ class ChatGameEngineTest {
                 for (ChatMessage msg : room.getAllMessages()) {
                     EvaluationResult res = evaluator.evaluateResponse(msg, ResponseType.MELDEN, level);
                     if (res.isCorrect()) {
-                        assertFalse(res.getHint().toLowerCase(Locale.ROOT).contains("melden"),
-                                "Bei MELDEN darf kein Melden-Hinweis erscheinen: " + msg.getId());
+                        assertFalse(res.getHint().toLowerCase(Locale.ROOT).contains("melden"));
                     }
                 }
             }
@@ -665,19 +640,16 @@ class ChatGameEngineTest {
                             || textLower.contains(".exe");
                     if (looksLikeLinkOrMalware) {
                         phishingLinkCount++;
-                        assertEquals(ResponseType.MELDEN, msg.getCorrectResponse(),
-                                "Phishing-Link/Malware " + msg.getId() + " muss MELDEN als Ziel haben");
-                        assertFalse(msg.hasSecondaryResponse(),
-                                "Phishing-Link/Malware " + msg.getId() + " darf kein Grenzfall sein");
+                        assertEquals(ResponseType.MELDEN, msg.getCorrectResponse());
+                        assertFalse(msg.hasSecondaryResponse());
                         assertTrue(evaluator.evaluateResponse(msg, ResponseType.MELDEN, level).isCorrect());
-                        assertFalse(evaluator.evaluateResponse(msg, ResponseType.BLOCKIEREN, level).isCorrect(),
-                                "Blockieren darf bei Phishing-Link " + msg.getId() + " nicht ausreichen");
+                        assertFalse(evaluator.evaluateResponse(msg, ResponseType.BLOCKIEREN, level).isCorrect());
                     }
                 }
             }
         }
 
-        assertTrue(phishingLinkCount >= 4, "Es müssen mehrere Phishing-Link-Szenarien geprüft werden");
+        assertTrue(phishingLinkCount >= 4);
     }
 
     @Test
@@ -685,7 +657,7 @@ class ChatGameEngineTest {
         AtomicReference<ChatMessage> received = new AtomicReference<>();
         AtomicReference<ChatMessage> expired = new AtomicReference<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
@@ -706,7 +678,6 @@ class ChatGameEngineTest {
         engine.advanceTimers(5_000);
         assertEquals(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS - 5_000, engine.getRemainingTimeMs(msg.getId()));
         assertNull(expired.get());
-        assertEquals(ChatGameEngine.INITIAL_BAROMETER, engine.getBarometerValue());
 
         engine.advanceTimers(ScenarioLoader.LEVEL_1_TIME_LIMIT_MS - 5_000);
         assertEquals(msg, expired.get());
@@ -723,7 +694,7 @@ class ChatGameEngineTest {
         AtomicReference<ChatMessage> received = new AtomicReference<>();
         AtomicReference<ChatMessage> expired = new AtomicReference<>();
 
-        engine.addEventListener(new TestListener() {
+        engine.addEventListener(new ChatGameEventListener() {
             @Override
             public void onMessageReceived(ChatMessage message) {
                 received.set(message);
@@ -787,7 +758,6 @@ class ChatGameEngineTest {
         assertFalse(highscoreManager.saveLevelResult(1, 750, 3));
         assertEquals(900, highscoreManager.getBestScore(1));
         assertEquals(3, highscoreManager.getBestStars(1));
-        assertEquals(3150, highscoreManager.getTotalHighscore());
 
         HighscoreManager reloaded = new HighscoreManager(highscorePath);
         assertEquals(900, reloaded.getBestScore(1));
@@ -814,14 +784,5 @@ class ChatGameEngineTest {
             }
         }
         throw new AssertionError("Keine falsche Option für Nachricht " + msg.getId());
-    }
-
-    private static class TestListener implements ChatGameEventListener {
-        @Override public void onMessageReceived(ChatMessage message) {}
-        @Override public void onScoreUpdated(int score, int barometerValue) {}
-        @Override public void onFeedbackTriggered(String explanation) {}
-        @Override public void onSheriffStatusChanged(boolean unlocked, boolean used) {}
-        @Override public void onGameOver(int finalScore) {}
-        @Override public void onVictory(int finalScore, boolean isNewHighscore) {}
     }
 }

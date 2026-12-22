@@ -6,7 +6,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -62,41 +64,31 @@ public class MainMenuPanel extends JPanel {
         highscoreCard.add(lblRecordTitle, BorderLayout.NORTH);
         highscoreCard.add(lblHighscore, BorderLayout.CENTER);
 
+        btnStart = createMenuButton("Spiel starten", UiTheme.fontBold(21f), UiTheme.SUCCESS_GREEN, UiTheme.SURFACE_WHITE, 58);
+        btnRules = createMenuButton("Regeln & Anleitung", UiTheme.fontBold(16f), UiTheme.PRIMARY_BLUE, UiTheme.SURFACE_WHITE, 46);
+        btnExitToCollection = createMenuButton("Zurück zu darkIT", UiTheme.fontRegular(15f), UiTheme.NEUTRAL_SURFACE, UiTheme.TEXT_DARK, 42);
+
         gbc.gridy = 0;
         centerPanel.add(highscoreCard, gbc);
-
-        btnStart = new JButton("Spiel starten");
-        btnStart.setFont(UiTheme.fontBold(21f));
-        btnStart.setBackground(UiTheme.SUCCESS_GREEN);
-        btnStart.setForeground(UiTheme.SURFACE_WHITE);
-        btnStart.setFocusPainted(false);
-        btnStart.setPreferredSize(new Dimension(300, 58));
-
         gbc.gridy = 1;
         centerPanel.add(btnStart, gbc);
-
-        btnRules = new JButton("Regeln & Anleitung");
-        btnRules.setFont(UiTheme.fontBold(16f));
-        btnRules.setBackground(UiTheme.PRIMARY_BLUE);
-        btnRules.setForeground(UiTheme.SURFACE_WHITE);
-        btnRules.setFocusPainted(false);
-        btnRules.setPreferredSize(new Dimension(300, 46));
-
         gbc.gridy = 2;
         centerPanel.add(btnRules, gbc);
-
-        btnExitToCollection = new JButton("Zurück zu darkIT");
-        btnExitToCollection.setFont(UiTheme.fontRegular(15f));
-        btnExitToCollection.setBackground(UiTheme.NEUTRAL_SURFACE);
-        btnExitToCollection.setForeground(UiTheme.TEXT_DARK);
-        btnExitToCollection.setFocusPainted(false);
-        btnExitToCollection.setPreferredSize(new Dimension(300, 42));
-
         gbc.gridy = 3;
         centerPanel.add(btnExitToCollection, gbc);
 
         add(headerPanel, BorderLayout.NORTH);
         add(centerPanel, BorderLayout.CENTER);
+    }
+
+    private static JButton createMenuButton(String text, Font font, Color bg, Color fg, int height) {
+        JButton btn = new JButton(text);
+        btn.setFont(font);
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFocusPainted(false);
+        btn.setPreferredSize(new Dimension(300, height));
+        return btn;
     }
 
     public void setHighscore(int highscore) {
