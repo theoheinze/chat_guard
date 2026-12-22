@@ -6,10 +6,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
 
 public class StatusBarPanel extends JPanel {
 
@@ -22,41 +20,40 @@ public class StatusBarPanel extends JPanel {
     private final JButton btnBack;
 
     public StatusBarPanel() {
-        setLayout(new BorderLayout(12, 8));
-        setBackground(new Color(31, 78, 121));
+        setLayout(new BorderLayout(10, 8));
+        setBackground(UiTheme.PRIMARY_BLUE);
         setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftPanel.setOpaque(false);
 
-        btnBack = new JButton("Menü");
-        btnBack.setFont(new Font("SansSerif", Font.BOLD, 13));
-        btnBack.setFocusPainted(false);
+        btnBack = createHeaderButton("Menü");
 
         lblLevel = new JLabel("Level 1");
-        lblLevel.setFont(new Font("SansSerif", Font.BOLD, 16));
-        lblLevel.setForeground(Color.WHITE);
+        lblLevel.setFont(UiTheme.fontBold(16f));
+        lblLevel.setForeground(UiTheme.SURFACE_WHITE);
 
         leftPanel.add(btnBack);
         leftPanel.add(lblLevel);
 
-        JPanel centerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
+        JPanel centerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         centerPanel.setOpaque(false);
 
         JLabel lblBarTitle = new JLabel("Chat-Sicherheit:");
-        lblBarTitle.setFont(new Font("SansSerif", Font.BOLD, 14));
-        lblBarTitle.setForeground(Color.WHITE);
+        lblBarTitle.setFont(UiTheme.fontBold(14f));
+        lblBarTitle.setForeground(UiTheme.SURFACE_WHITE);
 
         barBarometer = new JProgressBar(0, 100);
         barBarometer.setValue(70);
         barBarometer.setStringPainted(true);
-        barBarometer.setPreferredSize(new Dimension(220, 26));
-        barBarometer.setFont(new Font("SansSerif", Font.BOLD, 13));
-        barBarometer.setForeground(new Color(46, 160, 67));
+        barBarometer.setPreferredSize(new Dimension(200, 26));
+        barBarometer.setFont(UiTheme.fontBold(13f));
+        barBarometer.setBackground(UiTheme.SURFACE_WHITE);
+        barBarometer.setForeground(UiTheme.SUCCESS_GREEN);
 
         lblScore = new JLabel("Punkte: 0");
-        lblScore.setFont(new Font("SansSerif", Font.BOLD, 16));
-        lblScore.setForeground(Color.WHITE);
+        lblScore.setFont(UiTheme.fontBold(16f));
+        lblScore.setForeground(UiTheme.SURFACE_WHITE);
 
         centerPanel.add(lblBarTitle);
         centerPanel.add(barBarometer);
@@ -66,18 +63,13 @@ public class StatusBarPanel extends JPanel {
         rightPanel.setOpaque(false);
 
         btnSheriff = new JButton("Internet-Sheriff");
-        btnSheriff.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btnSheriff.setFont(UiTheme.fontBold(13f));
         btnSheriff.setFocusPainted(false);
         btnSheriff.setToolTipText("Wird freigeschaltet, sobald das Barometer 100 % erreicht.");
         setSheriffStatus(false, false);
 
-        btnPause = new JButton("Pause");
-        btnPause.setFont(new Font("SansSerif", Font.BOLD, 13));
-        btnPause.setFocusPainted(false);
-
-        btnMute = new JButton("Ton: An");
-        btnMute.setFont(new Font("SansSerif", Font.BOLD, 13));
-        btnMute.setFocusPainted(false);
+        btnPause = createHeaderButton("Pause");
+        btnMute = createHeaderButton("Ton: An");
 
         rightPanel.add(btnSheriff);
         rightPanel.add(btnPause);
@@ -86,6 +78,15 @@ public class StatusBarPanel extends JPanel {
         add(leftPanel, BorderLayout.WEST);
         add(centerPanel, BorderLayout.CENTER);
         add(rightPanel, BorderLayout.EAST);
+    }
+
+    private JButton createHeaderButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(UiTheme.fontBold(13f));
+        button.setBackground(UiTheme.SURFACE_WHITE);
+        button.setForeground(UiTheme.TEXT_DARK);
+        button.setFocusPainted(false);
+        return button;
     }
 
     public void setLevel(int level) {
@@ -98,11 +99,11 @@ public class StatusBarPanel extends JPanel {
         barBarometer.setString(barometerValue + " %");
 
         if (barometerValue >= 70) {
-            barBarometer.setForeground(new Color(46, 160, 67));
+            barBarometer.setForeground(UiTheme.SUCCESS_GREEN);
         } else if (barometerValue >= 35) {
-            barBarometer.setForeground(new Color(230, 126, 34));
+            barBarometer.setForeground(UiTheme.WARNING_ORANGE);
         } else {
-            barBarometer.setForeground(new Color(211, 47, 47));
+            barBarometer.setForeground(UiTheme.DANGER_RED);
         }
     }
 
@@ -110,13 +111,13 @@ public class StatusBarPanel extends JPanel {
         if (unlocked) {
             btnSheriff.setEnabled(true);
             btnSheriff.setText("Internet-Sheriff");
-            btnSheriff.setBackground(new Color(243, 156, 18));
-            btnSheriff.setForeground(Color.BLACK);
+            btnSheriff.setBackground(UiTheme.WARNING_ORANGE);
+            btnSheriff.setForeground(UiTheme.SURFACE_WHITE);
         } else {
             btnSheriff.setEnabled(false);
             btnSheriff.setText("Sheriff (ab 100 %)");
-            btnSheriff.setBackground(new Color(160, 170, 180));
-            btnSheriff.setForeground(Color.DARK_GRAY);
+            btnSheriff.setBackground(UiTheme.NEUTRAL_SURFACE);
+            btnSheriff.setForeground(UiTheme.TEXT_MUTED);
         }
     }
 

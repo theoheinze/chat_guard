@@ -9,11 +9,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.Window;
 
 public class RulesDialog extends JDialog {
@@ -22,15 +20,15 @@ public class RulesDialog extends JDialog {
         super(resolveOwner(parentComponent), "Spielregeln – Chat-Guard", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(true);
-        setMinimumSize(new Dimension(500, 380));
+        setMinimumSize(new Dimension(520, 380));
 
         JPanel root = new JPanel(new BorderLayout(12, 12));
-        root.setBackground(Color.WHITE);
+        root.setBackground(UiTheme.SURFACE_WHITE);
         root.setBorder(BorderFactory.createEmptyBorder(20, 24, 18, 24));
 
         JLabel title = new JLabel("So funktioniert Chat-Guard");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-        title.setForeground(new Color(31, 78, 121));
+        title.setFont(UiTheme.fontBold(22f));
+        title.setForeground(UiTheme.PRIMARY_BLUE);
 
         String rulesText = """
                 Du moderierst einen Schüler-Chat. Klicke mit der Maus auf eine offene Nachricht und wähle unten die passende Reaktion:
@@ -38,15 +36,15 @@ public class RulesDialog extends JDialog {
                 1. Nett antworten:
                    Für freundliche, harmlose Nachrichten von Mitschülerinnen, Mitschülern und Mitspielern.
                 2. Aufhören!:
-                   Wenn jemand unhöflich ist, lästert, jemanden ausgrenzt oder dich mit gemeinen Sprüchen nervt.
+                   Wenn jemand unhöflich ist, lästert, jemanden ausgrenzt oder gemeine Sprüche macht.
                 3. Blockieren:
-                   Bei nervigen oder unerwünschten Nachrichten, die nur dich selbst betreffen und andere nicht gefährden – z. B. aufdringliche Fremde, persönliches Betteln oder lästiges Generve.
+                   Bei nervigen oder aufdringlichen Nachrichten, die nur dich selbst betreffen und andere nicht gefährden – z. B. ständiges Betteln oder Spam-Nachrichten.
                 4. Melden:
                    Bei allem, was auch andere gefährdet oder schwerwiegend ist – z. B. Phishing-Links, Betrugsseiten, Gewinnspiel-Fallen im Gruppenchat, verdächtige Downloads, Erpressung, Drohungen, peinliche oder intime Fotos, schweres Cybermobbing oder gefährliche Treffen mit Fremden.
 
-                Mehrere sinnvolle Antworten:
-                - Bei manchen Nachrichten gibt es mehr als eine gute Reaktion (z. B. Aufhören! oder Blockieren, oder im Grenzfall Blockieren neben Melden).
-                - Alle passenden Optionen zählen als richtig – manchmal bekommst du dazu einen kurzen Hinweis auf eine weitere gute Möglichkeit.
+                Hinweis zu einzelnen Spam-Nachrichten:
+                - Bei nervigem Spam oder Bettelei, die nur dich betrifft, zählen sowohl Blockieren als auch Aufhören! als richtig – dazu bekommst du gegebenenfalls einen kurzen Hinweis.
+                - Bei Gefahren für andere gilt dagegen immer eindeutig: sofort Melden.
 
                 Zeitlimit pro Nachricht:
                 - Jede offene Nachricht hat ein Zeitlimit, das als farbiger Ablaufbalken unter der Nachricht herunterläuft.
@@ -70,9 +68,9 @@ public class RulesDialog extends JDialog {
                 """;
 
         JTextArea textArea = new JTextArea(rulesText);
-        textArea.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        textArea.setForeground(new Color(40, 40, 40));
-        textArea.setBackground(new Color(245, 248, 252));
+        textArea.setFont(UiTheme.fontRegular(14f));
+        textArea.setForeground(UiTheme.TEXT_DARK);
+        textArea.setBackground(UiTheme.BACKGROUND_LIGHT);
         textArea.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
@@ -85,16 +83,16 @@ public class RulesDialog extends JDialog {
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
         );
-        scrollPane.setPreferredSize(new Dimension(620, 440));
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(210, 218, 226)));
+        scrollPane.setPreferredSize(new Dimension(640, 450));
+        scrollPane.setBorder(BorderFactory.createLineBorder(UiTheme.BORDER_NEUTRAL));
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
         JButton btnClose = new JButton("Alles klar!");
-        btnClose.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnClose.setBackground(new Color(31, 78, 121));
-        btnClose.setForeground(Color.WHITE);
+        btnClose.setFont(UiTheme.fontBold(15f));
+        btnClose.setBackground(UiTheme.PRIMARY_BLUE);
+        btnClose.setForeground(UiTheme.SURFACE_WHITE);
         btnClose.setFocusPainted(false);
-        btnClose.setPreferredSize(new Dimension(160, 40));
+        btnClose.setPreferredSize(new Dimension(170, 42));
         btnClose.addActionListener(e -> dispose());
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER));

@@ -27,7 +27,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -70,7 +69,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
     private final SheriffOverlayPanel sheriffOverlay;
 
-    // Elemente des direkten Level-Ergebnis-Banners
     private final JPanel resultBannerPanel;
     private final JLabel lblResultTitle;
     private final StarRatingPanel resultStarPanel;
@@ -107,27 +105,26 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         this.navigationCallback = navigationCallback;
 
         setLayout(new BorderLayout());
-        setBackground(Color.WHITE);
+        setBackground(UiTheme.SURFACE_WHITE);
 
         JPanel mainLayer = new JPanel(new BorderLayout());
-        mainLayer.setBackground(Color.WHITE);
+        mainLayer.setBackground(UiTheme.SURFACE_WHITE);
 
         this.statusBar = new StatusBarPanel();
         mainLayer.add(statusBar, BorderLayout.NORTH);
 
-        // Spielbereich (Chat-Kanäle + Verlauf)
         JPanel gameContentPanel = new JPanel(new BorderLayout());
-        gameContentPanel.setBackground(Color.WHITE);
+        gameContentPanel.setBackground(UiTheme.SURFACE_WHITE);
 
         JPanel westWrapper = new JPanel(new BorderLayout());
-        westWrapper.setPreferredSize(new Dimension(210, 0));
-        westWrapper.setBackground(new Color(240, 244, 248));
-        westWrapper.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(210, 215, 222)));
+        westWrapper.setPreferredSize(new Dimension(225, 0));
+        westWrapper.setBackground(UiTheme.BACKGROUND_LIGHT);
+        westWrapper.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, UiTheme.BORDER_NEUTRAL));
 
         JLabel lblRoomsHeader = new JLabel("  Chat-Kanäle");
-        lblRoomsHeader.setFont(new Font("SansSerif", Font.BOLD, 15));
-        lblRoomsHeader.setForeground(new Color(31, 78, 121));
-        lblRoomsHeader.setPreferredSize(new Dimension(210, 40));
+        lblRoomsHeader.setFont(UiTheme.fontBold(15f));
+        lblRoomsHeader.setForeground(UiTheme.PRIMARY_BLUE);
+        lblRoomsHeader.setPreferredSize(new Dimension(225, 42));
 
         this.roomListPanel = new JPanel();
         this.roomListPanel.setLayout(new BoxLayout(roomListPanel, BoxLayout.Y_AXIS));
@@ -140,7 +137,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
         this.chatHistoryContainer = new JPanel();
         this.chatHistoryContainer.setLayout(new BoxLayout(chatHistoryContainer, BoxLayout.Y_AXIS));
-        this.chatHistoryContainer.setBackground(Color.WHITE);
+        this.chatHistoryContainer.setBackground(UiTheme.SURFACE_WHITE);
         this.chatHistoryContainer.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
 
         this.chatScrollPane = new JScrollPane(chatHistoryContainer);
@@ -148,7 +145,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         this.chatScrollPane.getVerticalScrollBar().setUnitIncrement(16);
         gameContentPanel.add(chatScrollPane, BorderLayout.CENTER);
 
-        // Deckendes Pausen-Overlay über Chat und Kanälen
         JPanel pauseOverlayPanel = createPauseOverlayPanel();
 
         this.centerCardLayout = new CardLayout();
@@ -157,18 +153,17 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         this.centerCardPanel.add(pauseOverlayPanel, CENTER_PAUSED);
         mainLayer.add(centerCardPanel, BorderLayout.CENTER);
 
-        // Unterer Bereich: Moderations-Buttons oder direktes Level-Ergebnis-Banner
         JPanel actionPanel = new JPanel(new GridLayout(1, 4, 12, 0));
-        actionPanel.setBackground(new Color(245, 247, 250));
+        actionPanel.setBackground(UiTheme.BACKGROUND_LIGHT);
         actionPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(210, 215, 222)),
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UiTheme.BORDER_NEUTRAL),
                 BorderFactory.createEmptyBorder(12, 16, 12, 16)
         ));
 
-        actionPanel.add(createActionButton(new Color(46, 160, 67), ResponseType.NETT_ANTWORTEN));
-        actionPanel.add(createActionButton(new Color(230, 126, 34), ResponseType.AUFHOEREN));
-        actionPanel.add(createActionButton(new Color(192, 57, 43), ResponseType.BLOCKIEREN));
-        actionPanel.add(createActionButton(new Color(31, 78, 121), ResponseType.MELDEN));
+        actionPanel.add(createActionButton(UiTheme.SUCCESS_GREEN, ResponseType.NETT_ANTWORTEN));
+        actionPanel.add(createActionButton(UiTheme.WARNING_ORANGE, ResponseType.AUFHOEREN));
+        actionPanel.add(createActionButton(UiTheme.DANGER_RED, ResponseType.BLOCKIEREN));
+        actionPanel.add(createActionButton(UiTheme.PRIMARY_BLUE, ResponseType.MELDEN));
 
         this.resultBannerPanel = new JPanel(new BorderLayout(16, 8));
         this.lblResultTitle = new JLabel("", SwingConstants.LEFT);
@@ -187,7 +182,6 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         this.bottomCardPanel.add(resultBannerPanel, BOTTOM_RESULT);
         mainLayer.add(bottomCardPanel, BorderLayout.SOUTH);
 
-        // LayeredPane für den kurzzeitigen visuellen Sheriff-Effekt ohne Konflikt mit darkIT-GlassPane
         this.sheriffOverlay = new SheriffOverlayPanel();
         JLayeredPane layeredPane = new JLayeredPane() {
             @Override
@@ -237,7 +231,7 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
             roomBubbles.put(room.getRoomId(), new ArrayList<>());
 
             JButton roomBtn = new JButton(room.getRoomName());
-            roomBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+            roomBtn.setFont(UiTheme.fontBold(14f));
             roomBtn.setFocusPainted(false);
             roomBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
             roomBtn.setAlignmentX(LEFT_ALIGNMENT);
@@ -320,12 +314,12 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
     private JPanel createPauseOverlayPanel() {
         JPanel overlay = new JPanel(new GridBagLayout());
         overlay.setOpaque(true);
-        overlay.setBackground(new Color(230, 237, 245));
+        overlay.setBackground(UiTheme.BACKGROUND_LIGHT);
 
         JPanel card = new JPanel(new GridBagLayout());
-        card.setBackground(Color.WHITE);
+        card.setBackground(UiTheme.SURFACE_WHITE);
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(31, 78, 121), 2),
+                BorderFactory.createLineBorder(UiTheme.PRIMARY_BLUE, 2),
                 BorderFactory.createEmptyBorder(28, 42, 28, 42)
         ));
 
@@ -335,46 +329,43 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         JLabel title = new JLabel("Spiel pausiert", SwingConstants.CENTER);
-        title.setFont(new Font("SansSerif", Font.BOLD, 26));
-        title.setForeground(new Color(31, 78, 121));
+        title.setFont(UiTheme.fontBold(26f));
+        title.setForeground(UiTheme.PRIMARY_BLUE);
         gbc.gridy = 0;
         card.add(title, gbc);
 
         JLabel subtitle = new JLabel("Chat und Timer sind während der Pause ausgeblendet.", SwingConstants.CENTER);
-        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        subtitle.setForeground(new Color(85, 95, 105));
+        subtitle.setFont(UiTheme.fontRegular(14f));
+        subtitle.setForeground(UiTheme.TEXT_MUTED);
         gbc.gridy = 1;
         card.add(subtitle, gbc);
 
         JButton btnResume = new JButton("Fortsetzen");
-        btnResume.setFont(new Font("SansSerif", Font.BOLD, 17));
-        btnResume.setBackground(new Color(46, 160, 67));
-        btnResume.setForeground(Color.WHITE);
+        btnResume.setFont(UiTheme.fontBold(16f));
+        btnResume.setBackground(UiTheme.SUCCESS_GREEN);
+        btnResume.setForeground(UiTheme.SURFACE_WHITE);
         btnResume.setFocusPainted(false);
-        btnResume.setPreferredSize(new Dimension(260, 46));
+        btnResume.setPreferredSize(new Dimension(280, 46));
         btnResume.addActionListener(e -> resumeFromPause());
         gbc.gridy = 2;
         card.add(btnResume, gbc);
 
         JButton btnRules = new JButton("Regeln");
-        btnRules.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnRules.setBackground(new Color(31, 78, 121));
-        btnRules.setForeground(Color.WHITE);
+        btnRules.setFont(UiTheme.fontBold(15f));
+        btnRules.setBackground(UiTheme.PRIMARY_BLUE);
+        btnRules.setForeground(UiTheme.SURFACE_WHITE);
         btnRules.setFocusPainted(false);
-        btnRules.setPreferredSize(new Dimension(260, 42));
-        btnRules.addActionListener(e -> {
-            // Nach dem Schließen der Regeln bleibt das Spiel im Pausen-Overlay
-            new RulesDialog(this).setVisible(true);
-        });
+        btnRules.setPreferredSize(new Dimension(280, 42));
+        btnRules.addActionListener(e -> new RulesDialog(this).setVisible(true));
         gbc.gridy = 3;
         card.add(btnRules, gbc);
 
         JButton btnLevelSelect = new JButton("Zurück zur Levelauswahl");
-        btnLevelSelect.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        btnLevelSelect.setBackground(new Color(220, 226, 232));
-        btnLevelSelect.setForeground(new Color(40, 40, 40));
+        btnLevelSelect.setFont(UiTheme.fontRegular(15f));
+        btnLevelSelect.setBackground(UiTheme.NEUTRAL_SURFACE);
+        btnLevelSelect.setForeground(UiTheme.TEXT_DARK);
         btnLevelSelect.setFocusPainted(false);
-        btnLevelSelect.setPreferredSize(new Dimension(260, 42));
+        btnLevelSelect.setPreferredSize(new Dimension(280, 42));
         btnLevelSelect.addActionListener(e -> {
             stopAllTimers();
             engine.stopGame();
@@ -398,20 +389,20 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         titleRow.setOpaque(false);
         titleRow.setAlignmentX(LEFT_ALIGNMENT);
 
-        lblResultTitle.setFont(new Font("SansSerif", Font.BOLD, 20));
-        lblResultStarsText.setFont(new Font("SansSerif", Font.BOLD, 15));
-        lblResultStarsText.setForeground(new Color(175, 110, 12));
+        lblResultTitle.setFont(UiTheme.fontBold(20f));
+        lblResultStarsText.setFont(UiTheme.fontBold(15f));
+        lblResultStarsText.setForeground(UiTheme.WARNING_ORANGE);
 
         titleRow.add(lblResultTitle);
         titleRow.add(resultStarPanel);
         titleRow.add(lblResultStarsText);
 
-        lblResultDetail.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lblResultDetail.setFont(UiTheme.fontBold(14f));
         lblResultDetail.setAlignmentX(LEFT_ALIGNMENT);
         lblResultDetail.setBorder(BorderFactory.createEmptyBorder(4, 10, 2, 0));
 
-        lblResultStats.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        lblResultStats.setForeground(new Color(55, 65, 75));
+        lblResultStats.setFont(UiTheme.fontRegular(13f));
+        lblResultStats.setForeground(UiTheme.TEXT_MUTED);
         lblResultStats.setAlignmentX(LEFT_ALIGNMENT);
         lblResultStats.setBorder(BorderFactory.createEmptyBorder(2, 10, 0, 0));
 
@@ -419,28 +410,28 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
         leftInfo.add(lblResultDetail);
         leftInfo.add(lblResultStats);
 
-        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8));
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         buttonRow.setOpaque(false);
 
-        btnNextLevel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnNextLevel.setBackground(new Color(46, 160, 67));
-        btnNextLevel.setForeground(Color.WHITE);
+        btnNextLevel.setFont(UiTheme.fontBold(14f));
+        btnNextLevel.setBackground(UiTheme.SUCCESS_GREEN);
+        btnNextLevel.setForeground(UiTheme.SURFACE_WHITE);
         btnNextLevel.setFocusPainted(false);
-        btnNextLevel.setPreferredSize(new Dimension(165, 42));
+        btnNextLevel.setPreferredSize(new Dimension(160, 42));
         btnNextLevel.addActionListener(e -> navigationCallback.onStartLevel(Math.min(3, currentLevel + 1)));
 
-        btnReplay.setFont(new Font("SansSerif", Font.BOLD, 14));
-        btnReplay.setBackground(new Color(31, 78, 121));
-        btnReplay.setForeground(Color.WHITE);
+        btnReplay.setFont(UiTheme.fontBold(14f));
+        btnReplay.setBackground(UiTheme.PRIMARY_BLUE);
+        btnReplay.setForeground(UiTheme.SURFACE_WHITE);
         btnReplay.setFocusPainted(false);
-        btnReplay.setPreferredSize(new Dimension(155, 42));
+        btnReplay.setPreferredSize(new Dimension(160, 42));
         btnReplay.addActionListener(e -> startLevel(currentLevel));
 
-        btnBackToLevelSelect.setFont(new Font("SansSerif", Font.BOLD, 14));
-        btnBackToLevelSelect.setBackground(new Color(220, 226, 232));
-        btnBackToLevelSelect.setForeground(new Color(40, 40, 40));
+        btnBackToLevelSelect.setFont(UiTheme.fontBold(14f));
+        btnBackToLevelSelect.setBackground(UiTheme.NEUTRAL_SURFACE);
+        btnBackToLevelSelect.setForeground(UiTheme.TEXT_DARK);
         btnBackToLevelSelect.setFocusPainted(false);
-        btnBackToLevelSelect.setPreferredSize(new Dimension(165, 42));
+        btnBackToLevelSelect.setPreferredSize(new Dimension(170, 42));
         btnBackToLevelSelect.addActionListener(e -> navigationCallback.onReturnToLevelSelect());
 
         buttonRow.add(btnNextLevel);
@@ -453,9 +444,9 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
 
     private JButton createActionButton(Color bgColor, ResponseType responseType) {
         JButton btn = new JButton(responseType.getLabel());
-        btn.setFont(new Font("SansSerif", Font.BOLD, 15));
+        btn.setFont(UiTheme.fontBold(15f));
         btn.setBackground(bgColor);
-        btn.setForeground(Color.WHITE);
+        btn.setForeground(UiTheme.SURFACE_WHITE);
         btn.setFocusPainted(false);
         btn.setPreferredSize(new Dimension(160, 52));
         btn.addActionListener(e -> handleResponseClick(responseType));
@@ -642,14 +633,14 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
             btn.setText(room.getRoomName() + suffix);
 
             if (room.getRoomId().equals(currentRoomId)) {
-                btn.setBackground(new Color(31, 78, 121));
-                btn.setForeground(Color.WHITE);
+                btn.setBackground(UiTheme.PRIMARY_BLUE);
+                btn.setForeground(UiTheme.SURFACE_WHITE);
             } else if (openCount > 0) {
-                btn.setBackground(new Color(255, 242, 204));
-                btn.setForeground(new Color(183, 65, 14));
+                btn.setBackground(UiTheme.TINT_ORANGE);
+                btn.setForeground(UiTheme.WARNING_ORANGE);
             } else {
-                btn.setBackground(Color.WHITE);
-                btn.setForeground(new Color(40, 40, 40));
+                btn.setBackground(UiTheme.SURFACE_WHITE);
+                btn.setForeground(UiTheme.TEXT_DARK);
             }
         }
     }
@@ -670,37 +661,37 @@ public class ChatGamePanel extends JPanel implements ChatGameEventListener {
                 + "  ·  Max. Chat-Sicherheit: " + result.getMaxBarometerValue() + " %";
 
         if (result.isPassed()) {
-            resultBannerPanel.setBackground(new Color(232, 245, 233));
+            resultBannerPanel.setBackground(UiTheme.TINT_GREEN);
             resultBannerPanel.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(3, 0, 0, 0, new Color(46, 160, 67)),
+                    BorderFactory.createMatteBorder(3, 0, 0, 0, UiTheme.SUCCESS_GREEN),
                     BorderFactory.createEmptyBorder(14, 20, 14, 20)
             ));
             lblResultTitle.setText("Level " + result.getLevel() + " geschafft!");
-            lblResultTitle.setForeground(new Color(38, 118, 46));
+            lblResultTitle.setForeground(UiTheme.SUCCESS_GREEN);
             resultStarPanel.setStars(result.getStars());
             resultStarPanel.setVisible(true);
             lblResultStarsText.setText(result.getStars() + " / 3 Sterne");
             lblResultStarsText.setVisible(true);
 
-            lblResultDetail.setForeground(new Color(38, 118, 46));
+            lblResultDetail.setForeground(UiTheme.SUCCESS_GREEN);
             lblResultDetail.setText(result.isNewHighscore()
                     ? "Neuer Level-Rekord gespeichert!"
                     : "Starke Moderation – du kannst den Verlauf oben noch in Ruhe ansehen.");
             btnNextLevel.setVisible(result.getLevel() < 3);
             soundPlayer.play(SoundEffect.LEVEL_VICTORY);
         } else {
-            resultBannerPanel.setBackground(new Color(253, 236, 234));
+            resultBannerPanel.setBackground(UiTheme.TINT_RED);
             resultBannerPanel.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(3, 0, 0, 0, new Color(211, 47, 47)),
+                    BorderFactory.createMatteBorder(3, 0, 0, 0, UiTheme.DANGER_RED),
                     BorderFactory.createEmptyBorder(14, 20, 14, 20)
             ));
             lblResultTitle.setText("Level " + result.getLevel() + " nicht bestanden");
-            lblResultTitle.setForeground(new Color(183, 28, 28));
+            lblResultTitle.setForeground(UiTheme.DANGER_RED);
             resultStarPanel.setStars(0);
             resultStarPanel.setVisible(false);
             lblResultStarsText.setVisible(false);
 
-            lblResultDetail.setForeground(new Color(165, 32, 32));
+            lblResultDetail.setForeground(UiTheme.DANGER_RED);
             lblResultDetail.setText(result.getFailureReason());
             btnNextLevel.setVisible(false);
             soundPlayer.play(SoundEffect.LEVEL_FAILED);

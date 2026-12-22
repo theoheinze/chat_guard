@@ -4,8 +4,6 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
@@ -15,7 +13,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
 /**
- * Kurzzeitiges gold-blaues Effekt-Overlay mit gezeichnetem Sheriff-Stern (ca. 1,2 s).
+ * Kurzzeitiges Effekt-Overlay mit gezeichnetem Sheriff-Stern (ca. 1,2 s).
  */
 public class SheriffOverlayPanel extends JPanel {
 
@@ -82,41 +80,37 @@ public class SheriffOverlayPanel extends JPanel {
         int w = getWidth();
         int h = getHeight();
 
-        // Halbtransparenter gold-blauer Hintergrundschimmer
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha * 0.55f));
         GradientPaint backdrop = new GradientPaint(
-                0, 0, new Color(24, 64, 112),
-                w, h, new Color(214, 148, 22)
+                0, 0, UiTheme.PRIMARY_BLUE,
+                w, h, UiTheme.WARNING_ORANGE
         );
         g2.setPaint(backdrop);
         g2.fillRect(0, 0, w, h);
 
-        // Zentrierte Abzeichen-Karte
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha * 0.96f));
-        int cardW = Math.min(480, w - 60);
+        int cardW = Math.min(500, w - 60);
         int cardH = 240;
         int cardX = (w - cardW) / 2;
         int cardY = (h - cardH) / 2;
 
-        g2.setColor(new Color(21, 52, 92, 235));
+        g2.setColor(UiTheme.withAlpha(UiTheme.PRIMARY_BLUE, 238));
         g2.fillRoundRect(cardX, cardY, cardW, cardH, 26, 26);
 
         g2.setStroke(new BasicStroke(4f));
-        g2.setColor(new Color(245, 194, 66));
+        g2.setColor(UiTheme.WARNING_ORANGE);
         g2.drawRoundRect(cardX, cardY, cardW, cardH, 26, 26);
 
-        // 6-zackiger Sheriff-Stern
         drawSheriffStar(g2, w / 2.0, cardY + 86.0, 48.0, 22.0);
 
-        // Haupttext & Unterzeile
-        g2.setFont(new Font("SansSerif", Font.BOLD, 24));
-        g2.setColor(new Color(255, 224, 125));
+        g2.setFont(UiTheme.fontBold(22f));
+        g2.setColor(UiTheme.HEADER_ACCENT);
         String title = "INTERNET-SHERIFF AKTIVIERT!";
         FontMetrics fmTitle = g2.getFontMetrics();
         g2.drawString(title, (w - fmTitle.stringWidth(title)) / 2, cardY + 178);
 
-        g2.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        g2.setColor(Color.WHITE);
+        g2.setFont(UiTheme.fontRegular(14f));
+        g2.setColor(UiTheme.SURFACE_WHITE);
         String subtitle = "Alle offenen Nachrichten werden sofort sicher moderiert.";
         FontMetrics fmSub = g2.getFontMetrics();
         g2.drawString(subtitle, (w - fmSub.stringWidth(subtitle)) / 2, cardY + 208);
@@ -141,35 +135,33 @@ public class SheriffOverlayPanel extends JPanel {
         }
         star.closePath();
 
-        GradientPaint goldFill = new GradientPaint(
-                (float) (cx - outerR), (float) (cy - outerR), new Color(255, 225, 115),
-                (float) (cx + outerR), (float) (cy + outerR), new Color(214, 140, 18)
+        GradientPaint starFill = new GradientPaint(
+                (float) (cx - outerR), (float) (cy - outerR), UiTheme.HEADER_ACCENT,
+                (float) (cx + outerR), (float) (cy + outerR), UiTheme.WARNING_ORANGE
         );
-        g2.setPaint(goldFill);
+        g2.setPaint(starFill);
         g2.fill(star);
 
         g2.setStroke(new BasicStroke(2.2f));
-        g2.setColor(new Color(140, 86, 8));
+        g2.setColor(UiTheme.SURFACE_WHITE);
         g2.draw(star);
 
-        // Kleine Kugeln an den sechs Sternspitzen
         for (int i = 0; i < points; i++) {
             double angle = Math.toRadians(-90.0 + i * (360.0 / points));
             double px = cx + Math.cos(angle) * outerR;
             double py = cy + Math.sin(angle) * outerR;
             Ellipse2D tip = new Ellipse2D.Double(px - 4.5, py - 4.5, 9, 9);
-            g2.setColor(new Color(255, 232, 140));
+            g2.setColor(UiTheme.HEADER_ACCENT);
             g2.fill(tip);
-            g2.setColor(new Color(140, 86, 8));
+            g2.setColor(UiTheme.WARNING_ORANGE);
             g2.draw(tip);
         }
 
-        // Inneres Medaillon
         double medR = innerR * 0.72;
         Ellipse2D innerCircle = new Ellipse2D.Double(cx - medR, cy - medR, medR * 2, medR * 2);
-        g2.setColor(new Color(31, 78, 121));
+        g2.setColor(UiTheme.PRIMARY_BLUE);
         g2.fill(innerCircle);
-        g2.setColor(new Color(255, 224, 125));
+        g2.setColor(UiTheme.HEADER_ACCENT);
         g2.draw(innerCircle);
     }
 }

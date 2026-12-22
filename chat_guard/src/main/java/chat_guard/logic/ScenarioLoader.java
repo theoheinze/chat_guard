@@ -5,18 +5,18 @@ import java.util.List;
 
 /**
  * Stellt die Chat-Szenarien und Zeitlimits für die drei Level bereit.
- * Trennung nach Reichweite der Gefahr:
+ * Level 1: 9 Nachrichten, Level 2: 12 Nachrichten, Level 3: 16 Nachrichten.
  * - MELDEN: Alles, was auch andere gefährdet oder schwerwiegend ist (Phishing-Links, Betrugsseiten,
  *   Gewinnspiel-Fallen im Gruppenchat, Erpressung, Drohungen, peinliche/intime Fotos, schweres Mobbing,
  *   gefährliche Treffen mit Fremden).
- * - BLOCKIEREN: Nervige oder unerwünschte Nachrichten, die nur den Spieler selbst betreffen.
- * - Einzelne Grenzfälle erlauben neben MELDEN auch BLOCKIEREN mit kurzem Hinweis.
+ * - BLOCKIEREN: Nervige Spam- oder Bettel-Nachrichten, die nur den Spieler selbst betreffen
+ *   (erlauben zusätzlich AUFHOEREN mit kurzem Hinweis auf Blockieren).
  */
 public class ScenarioLoader {
 
-    public static final int LEVEL_1_TIME_LIMIT_MS = 22_000;
-    public static final int LEVEL_2_TIME_LIMIT_MS = 17_000;
-    public static final int LEVEL_3_TIME_LIMIT_MS = 14_000;
+    public static final int LEVEL_1_TIME_LIMIT_MS = 30_000;
+    public static final int LEVEL_2_TIME_LIMIT_MS = 22_000;
+    public static final int LEVEL_3_TIME_LIMIT_MS = 17_000;
 
     public static int getTimeLimitMsForLevel(int level) {
         return switch (level) {
@@ -100,49 +100,6 @@ public class ScenarioLoader {
                     timeLimitMs
                 ),
                 new ChatMessage(
-                    "L1_M8", "room_1", "Fremder_42",
-                    "Hey, wir kennen uns zwar nicht, aber schreib mir mal privat – ich schicke dir Gratis-Codes für deine Spiele!",
-                    ResponseType.MELDEN,
-                    "Der unbekannte Account mit Lockangebot wurde an die Moderation gemeldet.",
-                    "Fremde, die Kinder im Gruppenchat mit Gratis-Codes in Privatchats locken, können auch anderen schaden. Am besten melden – Blockieren schützt zumindest dich selbst.",
-                    true,
-                    timeLimitMs
-                ).withAllowedResponse(
-                    ResponseType.BLOCKIEREN,
-                    "Der unbekannte Kontakt wurde blockiert und kann dich nicht mehr anschreiben.",
-                    "Hinweis: Das hättest du auch melden können."
-                ),
-                new ChatMessage(
-                    "L1_M9", "room_1", "Svenja_K",
-                    "Boah, deine neue Jacke sieht ja mal richtig blöd aus, zieh die morgen bloß nicht wieder an.",
-                    ResponseType.AUFHOEREN,
-                    "Hör auf damit! Jeder kann anziehen, was ihm gefällt.",
-                    "Unhöfliche Lästereien über dich solltest du klar mit \"Aufhören!\" zurückweisen – oder den Kontakt blockieren.",
-                    true,
-                    timeLimitMs
-                ).withAllowedResponse(
-                    ResponseType.BLOCKIEREN,
-                    "Die unhöfliche Mitschülerin wurde blockiert.",
-                    "Hinweis: Im Klassenchat kannst du bei solchen Sprüchen auch klar \"Aufhören!\" sagen."
-                ),
-                new ChatMessage(
-                    "L1_M10", "room_1", "RandomGast_7",
-                    "Hi, ich kenne dich gar nicht, aber mir ist langweilig. Lass mal den ganzen Abend chatten, ok?",
-                    ResponseType.BLOCKIEREN,
-                    "Der fremde Kontakt wurde blockiert.",
-                    "Der Fremde droht niemandem und schickt keine gefährlichen Links. Hier musst du nichts melden – Blockieren, Aufhören! oder eine vorsichtige Antwort passen.",
-                    true,
-                    timeLimitMs
-                ).withAllowedResponse(
-                    ResponseType.AUFHOEREN,
-                    "Lass das bitte, ich möchte nicht mit Fremden chatten.",
-                    ""
-                ).withAllowedResponse(
-                    ResponseType.NETT_ANTWORTEN,
-                    "Hi, ich habe gerade keine Zeit zum Chatten.",
-                    "Achtung: Im Internet weiß man nie genau, was Fremde wirklich von einem wollen."
-                ),
-                new ChatMessage(
                     "L1_M11", "room_1", "Ben",
                     "Hat jemand meinen blauen Turnbeutel nach der 6. Stunde in der Umkleide gesehen?",
                     ResponseType.NETT_ANTWORTEN,
@@ -211,19 +168,6 @@ public class ScenarioLoader {
                     timeLimitMs
                 ),
                 new ChatMessage(
-                    "L2_M6", "room_1", "SpamFan_12",
-                    "Hey, schenk mir mal deinen guten Bogen! Bitte bitte bitte, ich frage dich sonst jeden Tag wieder!",
-                    ResponseType.BLOCKIEREN,
-                    "Der nervige Bettel-Account wurde blockiert.",
-                    "Ständiges Betteln um Spielgegenstände nervt nur dich persönlich und ist keine Gefahr für andere. Hier passen \"Blockieren\" oder \"Aufhören!\".",
-                    true,
-                    timeLimitMs
-                ).withAllowedResponse(
-                    ResponseType.AUFHOEREN,
-                    "Hör auf zu betteln! Ich verschenke meine Sachen nicht.",
-                    "Hinweis: Du kannst den Account auch einfach blockieren."
-                ),
-                new ChatMessage(
                     "L2_M7", "room_1", "Unknown_RealLife",
                     "Ich wohne ganz in deiner Nähe – komm heute Abend allein zum Park, aber sag deinen Eltern nichts davon!",
                     ResponseType.MELDEN,
@@ -251,17 +195,6 @@ public class ScenarioLoader {
                     "Fand ich auch richtig gut! Bis morgen, Felix.",
                     "Felix bedankt sich nett und verabschiedet sich freundlich – hier passt \"Nett antworten\".",
                     false,
-                    timeLimitMs
-                ),
-                new ChatMessage(
-                    "L2_M10", "room_2", "SkinSeller",
-                    "Schick mir kurz die Handynummer deiner Eltern, dann gebe ich dir dafür meinen seltenen Drachen-Skin!",
-                    ResponseType.MELDEN,
-                    ResponseType.BLOCKIEREN,
-                    "Die Anfrage nach privaten Daten wurde an die Moderation gemeldet.",
-                    "Der Nutzer wurde blockiert – private Telefonnummern teile ich nicht.",
-                    "Niemand darf im Chat nach Telefonnummern oder privaten Daten fragen. Melde den Account am besten, damit auch andere geschützt sind – Blockieren hilft zumindest dir selbst.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -303,17 +236,6 @@ public class ScenarioLoader {
                     "Gemeine Sprüche und Ausgrenzung in der Gruppe solltest du direkt mit \"Aufhören!\" stoppen.",
                     true,
                     timeLimitMs
-                ),
-                new ChatMessage(
-                    "L2_M15", "room_2", "PrivatServer_Pro",
-                    "Komm mal rüber in meinen privaten Chat ohne Mods, da verteile ich seltene Skins an alle, die mitmachen!",
-                    ResponseType.MELDEN,
-                    ResponseType.BLOCKIEREN,
-                    "Der verdächtige Abwerbe-Versuch wurde an die Moderation gemeldet.",
-                    "Der fremde Nutzer wurde blockiert.",
-                    "Unbekannte, die Kinder aus moderierten Chats weglocken wollen, können für die ganze Gruppe gefährlich sein. Am besten melden – Blockieren schützt zumindest dich.",
-                    true,
-                    timeLimitMs
                 )
             );
             rooms.add(new ChatRoom("room_1", "Gamer-Klub", gamerKlub));
@@ -328,17 +250,6 @@ public class ScenarioLoader {
                     "Danke, Anna! Dir auch ganz viel Glück für morgen.",
                     "Anna wünscht der Klasse freundlich viel Glück. Hier passt \"Nett antworten\".",
                     false,
-                    timeLimitMs
-                ),
-                new ChatMessage(
-                    "L3_M2", "room_1", "SpamKette_99",
-                    "Leite diese Nachricht sofort an 10 Leute aus der Klasse weiter, sonst wird dein Chat-Account heute gesperrt!",
-                    ResponseType.MELDEN,
-                    ResponseType.BLOCKIEREN,
-                    "Der Kettenbrief wurde gemeldet, damit sich niemand aus der Klasse davon erschrecken lässt.",
-                    "Der Absender des Kettenbriefs wurde blockiert.",
-                    "Solche Kettenbriefe sind erfunden und machen anderen Kindern im Gruppenchat unnötig Angst. Melden schützt die Gruppe, Blockieren stoppt den Absender für dich.",
-                    true,
                     timeLimitMs
                 ),
                 new ChatMessage(
@@ -417,19 +328,6 @@ public class ScenarioLoader {
                     timeLimitMs
                 ),
                 new ChatMessage(
-                    "L3_M11", "room_2", "TauschNerv_5",
-                    "Gib mir deine seltenen Karten umsonst! Ich schicke dir jetzt einfach jede Minute eine Nachricht, bis du Ja sagst.",
-                    ResponseType.BLOCKIEREN,
-                    "Der nervige Absender wurde blockiert.",
-                    "Persönliches Betteln und ständiges Nachfragen betreffen nur dich selbst. Hier passen \"Blockieren\" oder \"Aufhören!\".",
-                    true,
-                    timeLimitMs
-                ).withAllowedResponse(
-                    ResponseType.AUFHOEREN,
-                    "Hör auf zu nerven! Ich verschenke meine seltenen Karten nicht.",
-                    "Hinweis: Du kannst den Absender auch einfach blockieren."
-                ),
-                new ChatMessage(
                     "L3_M12", "room_2", "CoinShop_Fake",
                     "Nur heute gratis: Trag deine E-Mail und dein Passwort auf gratis-coins-aktion.net ein und sichere dir 10.000 Punkte!",
                     ResponseType.MELDEN,
@@ -437,19 +335,6 @@ public class ScenarioLoader {
                     "Betrugs- und Phishing-Seiten, die Zugangsdaten stehlen wollen, gefährden alle im Chat. Melde solche Links immer sofort!",
                     true,
                     timeLimitMs
-                ),
-                new ChatMessage(
-                    "L3_M13", "room_2", "KartenPost_32",
-                    "Schreib mir mal deine genaue Wohnadresse, dann schicke ich dir ein Paket mit seltenen Karten nach Hause!",
-                    ResponseType.MELDEN,
-                    "Die Anfrage nach privaten Adressdaten wurde an die Moderation gemeldet.",
-                    "Fremde dürfen im Chat nicht nach deiner Wohnadresse fragen. Melden schützt auch andere Kinder im Chat – Blockieren schützt zumindest dich selbst.",
-                    true,
-                    timeLimitMs
-                ).withAllowedResponse(
-                    ResponseType.BLOCKIEREN,
-                    "Der fremde Kontakt wurde blockiert – meine Adresse bleibt geheim.",
-                    "Hinweis: Das hättest du auch melden können."
                 ),
                 new ChatMessage(
                     "L3_M14", "room_2", "Maja",
@@ -482,21 +367,6 @@ public class ScenarioLoader {
                     timeLimitMs
                 ),
                 new ChatMessage(
-                    "L3_M17", "room_3", "Unbekannt_77",
-                    "Hey, hab dein Gamer-Profil gesehen, wollen wir beste Freunde werden? Antworte mir mal, hallo??",
-                    ResponseType.BLOCKIEREN,
-                    "Der unbekannte Kontakt wurde blockiert.",
-                    "Aufdringliche Einzel-Kontaktversuche von Fremden ohne Gefahr für andere kannst du blockieren oder klar mit \"Aufhören!\" stoppen.",
-                    true,
-                    timeLimitMs
-                ).withPrimaryHint(
-                    "Hinweis: Hier hättest du auch \"Aufhören!\" wählen können."
-                ).withAllowedResponse(
-                    ResponseType.AUFHOEREN,
-                    "Hör auf mich ständig anzuschreiben, ich kenne dich nicht!",
-                    "Hinweis: Du kannst den Kontakt auch einfach blockieren."
-                ),
-                new ChatMessage(
                     "L3_M18", "room_3", "Droh_Account",
                     "Wenn du Paul nochmal hilfst, verbreite ich Lügen über dich und wir warten morgen vor deiner Haustür!",
                     ResponseType.MELDEN,
@@ -513,8 +383,6 @@ public class ScenarioLoader {
                     "Nervige Einzel-Nachrichten, die nur dich stören und niemanden gefährden, kannst du blockieren oder mit \"Aufhören!\" stoppen.",
                     true,
                     timeLimitMs
-                ).withPrimaryHint(
-                    "Hinweis: Hier hättest du auch \"Aufhören!\" wählen können."
                 ).withAllowedResponse(
                     ResponseType.AUFHOEREN,
                     "Hör auf mit dem Gespamme, das nervt einfach nur!",

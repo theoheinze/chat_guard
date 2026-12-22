@@ -13,7 +13,6 @@ import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -23,13 +22,6 @@ import java.awt.event.MouseListener;
  * Sprechblase für eine Chat-Nachricht mit farbigem Ablaufbalken für offene Nachrichten.
  */
 public class MessageBubblePanel extends JPanel {
-
-    private static final Color COLOR_DEFAULT_BG = new Color(242, 242, 242);
-    private static final Color COLOR_ACTIVE_BG = new Color(220, 234, 247);
-    private static final Color COLOR_ACTIVE_BORDER = new Color(31, 78, 121);
-    private static final Color COLOR_RESOLVED_BG = new Color(226, 240, 217);
-    private static final Color COLOR_SHERIFF_BG = new Color(255, 242, 204);
-    private static final Color COLOR_FAILED_BG = new Color(252, 228, 228);
 
     private final ChatMessage message;
     private final JTextArea textArea;
@@ -42,8 +34,8 @@ public class MessageBubblePanel extends JPanel {
 
     public MessageBubblePanel(ChatMessage message) {
         this.message = message;
-        this.bubbleBackground = COLOR_DEFAULT_BG;
-        this.borderColor = new Color(200, 205, 212);
+        this.bubbleBackground = UiTheme.BACKGROUND_LIGHT;
+        this.borderColor = UiTheme.BORDER_NEUTRAL;
         this.activeSelection = false;
 
         setOpaque(false);
@@ -56,14 +48,14 @@ public class MessageBubblePanel extends JPanel {
         headerPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
 
         JLabel senderLabel = new JLabel(message.getSenderName());
-        senderLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
-        senderLabel.setForeground(new Color(31, 78, 121));
+        senderLabel.setFont(UiTheme.fontBold(14f));
+        senderLabel.setForeground(UiTheme.PRIMARY_BLUE);
 
         headerPanel.add(senderLabel, BorderLayout.WEST);
 
         this.textArea = new JTextArea(message.getText());
-        this.textArea.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        this.textArea.setForeground(new Color(30, 30, 30));
+        this.textArea.setFont(UiTheme.fontRegular(15f));
+        this.textArea.setForeground(UiTheme.TEXT_DARK);
         this.textArea.setLineWrap(true);
         this.textArea.setWrapStyleWord(true);
         this.textArea.setEditable(false);
@@ -73,8 +65,8 @@ public class MessageBubblePanel extends JPanel {
         this.textArea.setAlignmentX(LEFT_ALIGNMENT);
 
         this.statusArea = new JTextArea("Offen – bitte moderieren");
-        this.statusArea.setFont(new Font("SansSerif", Font.ITALIC, 12));
-        this.statusArea.setForeground(new Color(100, 100, 100));
+        this.statusArea.setFont(UiTheme.fontItalic(12f));
+        this.statusArea.setForeground(UiTheme.TEXT_MUTED);
         this.statusArea.setLineWrap(true);
         this.statusArea.setWrapStyleWord(true);
         this.statusArea.setEditable(false);
@@ -88,8 +80,8 @@ public class MessageBubblePanel extends JPanel {
         this.timerBar.setValue(initialLimit);
         this.timerBar.setBorderPainted(false);
         this.timerBar.setOpaque(true);
-        this.timerBar.setBackground(new Color(220, 224, 230));
-        this.timerBar.setForeground(new Color(46, 160, 67));
+        this.timerBar.setBackground(UiTheme.NEUTRAL_SURFACE);
+        this.timerBar.setForeground(UiTheme.SUCCESS_GREEN);
         this.timerBar.setPreferredSize(new Dimension(100, 5));
         this.timerBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 5));
         this.timerBar.setAlignmentX(LEFT_ALIGNMENT);
@@ -106,15 +98,15 @@ public class MessageBubblePanel extends JPanel {
             hideTimer();
         }
 
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
     }
 
     public MessageBubblePanel(String senderName, String text) {
         this(new ChatMessage("sys-" + System.nanoTime(), "system", senderName, text, null, "", "", false, 0));
-        this.bubbleBackground = COLOR_SHERIFF_BG;
-        this.borderColor = new Color(230, 126, 34);
+        this.bubbleBackground = UiTheme.TINT_ORANGE;
+        this.borderColor = UiTheme.WARNING_ORANGE;
         this.statusArea.setText("System-Eingriff");
-        this.statusArea.setForeground(new Color(180, 90, 10));
+        this.statusArea.setForeground(UiTheme.WARNING_ORANGE);
         hideTimer();
     }
 
@@ -124,12 +116,12 @@ public class MessageBubblePanel extends JPanel {
 
     public void setActiveSelection(boolean selected) {
         this.activeSelection = selected;
-        if (selected && bubbleBackground.equals(COLOR_DEFAULT_BG)) {
-            this.bubbleBackground = COLOR_ACTIVE_BG;
-            this.borderColor = COLOR_ACTIVE_BORDER;
-        } else if (!selected && bubbleBackground.equals(COLOR_ACTIVE_BG)) {
-            this.bubbleBackground = COLOR_DEFAULT_BG;
-            this.borderColor = new Color(200, 205, 212);
+        if (selected && bubbleBackground.equals(UiTheme.BACKGROUND_LIGHT)) {
+            this.bubbleBackground = UiTheme.TINT_BLUE;
+            this.borderColor = UiTheme.PRIMARY_BLUE;
+        } else if (!selected && bubbleBackground.equals(UiTheme.TINT_BLUE)) {
+            this.bubbleBackground = UiTheme.BACKGROUND_LIGHT;
+            this.borderColor = UiTheme.BORDER_NEUTRAL;
         }
         repaint();
     }
@@ -147,21 +139,21 @@ public class MessageBubblePanel extends JPanel {
 
         double ratio = (double) clampedRemaining / totalMs;
         if (ratio > 0.5) {
-            timerBar.setForeground(new Color(46, 160, 67));
+            timerBar.setForeground(UiTheme.SUCCESS_GREEN);
         } else if (ratio > 0.25) {
-            timerBar.setForeground(new Color(230, 126, 34));
+            timerBar.setForeground(UiTheme.WARNING_ORANGE);
         } else {
-            timerBar.setForeground(new Color(211, 47, 47));
+            timerBar.setForeground(UiTheme.DANGER_RED);
         }
     }
 
     public void markResolved(String statusText, boolean success) {
         this.activeSelection = false;
-        this.bubbleBackground = success ? COLOR_RESOLVED_BG : COLOR_FAILED_BG;
-        this.borderColor = success ? new Color(76, 175, 80) : new Color(211, 47, 47);
-        this.statusArea.setFont(new Font("SansSerif", success ? Font.BOLD : Font.ITALIC, 13));
+        this.bubbleBackground = success ? UiTheme.TINT_GREEN : UiTheme.TINT_RED;
+        this.borderColor = success ? UiTheme.SUCCESS_GREEN : UiTheme.DANGER_RED;
+        this.statusArea.setFont(success ? UiTheme.fontBold(13f) : UiTheme.fontItalic(13f));
         this.statusArea.setText(statusText);
-        this.statusArea.setForeground(success ? new Color(46, 125, 50) : new Color(183, 28, 28));
+        this.statusArea.setForeground(success ? UiTheme.SUCCESS_GREEN : UiTheme.DANGER_RED);
         hideTimer();
         revalidate();
         repaint();

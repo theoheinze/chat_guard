@@ -9,11 +9,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.Window;
 
 public class FeedbackDialog extends JDialog {
@@ -24,20 +22,20 @@ public class FeedbackDialog extends JDialog {
         setResizable(false);
 
         JPanel root = new JPanel(new BorderLayout(14, 14));
-        root.setBackground(new Color(255, 248, 225));
+        root.setBackground(UiTheme.TINT_ORANGE);
         root.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(230, 126, 34), 3),
-                BorderFactory.createEmptyBorder(18, 20, 18, 20)
+                BorderFactory.createLineBorder(UiTheme.WARNING_ORANGE, 3),
+                BorderFactory.createEmptyBorder(18, 22, 18, 22)
         ));
 
         JLabel titleLabel = new JLabel("Das war leider nicht die richtige Reaktion!");
-        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
-        titleLabel.setForeground(new Color(183, 65, 14));
+        titleLabel.setFont(UiTheme.fontBold(19f));
+        titleLabel.setForeground(UiTheme.WARNING_ORANGE);
 
         JTextArea explanationArea = new JTextArea(explanation);
-        explanationArea.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        explanationArea.setForeground(new Color(40, 40, 40));
-        explanationArea.setBackground(new Color(255, 248, 225));
+        explanationArea.setFont(UiTheme.fontRegular(15f));
+        explanationArea.setForeground(UiTheme.TEXT_DARK);
+        explanationArea.setBackground(UiTheme.TINT_ORANGE);
         explanationArea.setLineWrap(true);
         explanationArea.setWrapStyleWord(true);
         explanationArea.setEditable(false);
@@ -50,16 +48,16 @@ public class FeedbackDialog extends JDialog {
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
         );
         scrollPane.setBorder(null);
-        scrollPane.setPreferredSize(new Dimension(470, 115));
-        scrollPane.getViewport().setBackground(new Color(255, 248, 225));
+        scrollPane.setPreferredSize(new Dimension(490, 120));
+        scrollPane.getViewport().setBackground(UiTheme.TINT_ORANGE);
 
-        JLabel ruleHint = new JLabel("<html><div style='width:450px;'>"
+        JLabel ruleHint = new JLabel("<html><div style='width:460px;'>"
                 + "<b>Merke:</b> <b>Melden</b> schützt auch andere (z. B. Phishing-Links, Betrug, Drohungen, Fotos). "
                 + "<b>Blockieren</b> stoppt Störer, die nur dich selbst nerven.</div></html>");
-        ruleHint.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        ruleHint.setForeground(new Color(95, 70, 20));
+        ruleHint.setFont(UiTheme.fontRegular(13f));
+        ruleHint.setForeground(UiTheme.TEXT_DARK);
         ruleHint.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(235, 205, 140)),
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UiTheme.WARNING_ORANGE),
                 BorderFactory.createEmptyBorder(8, 0, 2, 0)
         ));
 
@@ -69,11 +67,11 @@ public class FeedbackDialog extends JDialog {
         centerPanel.add(ruleHint, BorderLayout.SOUTH);
 
         JButton btnContinue = new JButton("Verstanden & weiter");
-        btnContinue.setFont(new Font("SansSerif", Font.BOLD, 16));
-        btnContinue.setBackground(new Color(31, 78, 121));
-        btnContinue.setForeground(Color.WHITE);
+        btnContinue.setFont(UiTheme.fontBold(15f));
+        btnContinue.setBackground(UiTheme.PRIMARY_BLUE);
+        btnContinue.setForeground(UiTheme.SURFACE_WHITE);
         btnContinue.setFocusPainted(false);
-        btnContinue.setPreferredSize(new Dimension(220, 42));
+        btnContinue.setPreferredSize(new Dimension(240, 44));
         btnContinue.addActionListener(e -> dispose());
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));

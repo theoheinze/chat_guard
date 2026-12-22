@@ -6,9 +6,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -22,19 +20,19 @@ public class MainMenuPanel extends JPanel {
 
     public MainMenuPanel() {
         setLayout(new BorderLayout());
-        setBackground(new Color(236, 243, 250));
+        setBackground(UiTheme.BACKGROUND_LIGHT);
 
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(new Color(31, 78, 121));
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        JPanel headerPanel = new JPanel(new BorderLayout(0, 6));
+        headerPanel.setBackground(UiTheme.PRIMARY_BLUE);
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JLabel titleLabel = new JLabel("Chat-Guard", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 34));
-        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(UiTheme.fontBold(34f));
+        titleLabel.setForeground(UiTheme.SURFACE_WHITE);
 
         JLabel subtitleLabel = new JLabel("Sicher chatten, Mobbing stoppen, Phishing abwehren", SwingConstants.CENTER);
-        subtitleLabel.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        subtitleLabel.setForeground(new Color(220, 234, 247));
+        subtitleLabel.setFont(UiTheme.fontRegular(15f));
+        subtitleLabel.setForeground(UiTheme.HEADER_SUBTITLE);
 
         headerPanel.add(titleLabel, BorderLayout.CENTER);
         headerPanel.add(subtitleLabel, BorderLayout.SOUTH);
@@ -47,19 +45,19 @@ public class MainMenuPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         JPanel highscoreCard = new JPanel(new BorderLayout(6, 6));
-        highscoreCard.setBackground(Color.WHITE);
+        highscoreCard.setBackground(UiTheme.SURFACE_WHITE);
         highscoreCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(31, 78, 121), 2),
+                BorderFactory.createLineBorder(UiTheme.PRIMARY_BLUE, 2),
                 BorderFactory.createEmptyBorder(16, 36, 16, 36)
         ));
 
         JLabel lblRecordTitle = new JLabel("GESAMT-HIGHSCORE (LEVEL 1–3)", SwingConstants.CENTER);
-        lblRecordTitle.setFont(new Font("SansSerif", Font.BOLD, 13));
-        lblRecordTitle.setForeground(new Color(100, 115, 130));
+        lblRecordTitle.setFont(UiTheme.fontBold(13f));
+        lblRecordTitle.setForeground(UiTheme.TEXT_MUTED);
 
         lblHighscore = new JLabel("0 Punkte", SwingConstants.CENTER);
-        lblHighscore.setFont(new Font("SansSerif", Font.BOLD, 28));
-        lblHighscore.setForeground(new Color(230, 126, 34));
+        lblHighscore.setFont(UiTheme.fontBold(28f));
+        lblHighscore.setForeground(UiTheme.WARNING_ORANGE);
 
         highscoreCard.add(lblRecordTitle, BorderLayout.NORTH);
         highscoreCard.add(lblHighscore, BorderLayout.CENTER);
@@ -68,43 +66,37 @@ public class MainMenuPanel extends JPanel {
         centerPanel.add(highscoreCard, gbc);
 
         btnStart = new JButton("Spiel starten");
-        btnStart.setFont(new Font("SansSerif", Font.BOLD, 22));
-        btnStart.setBackground(new Color(46, 160, 67));
-        btnStart.setForeground(Color.WHITE);
+        btnStart.setFont(UiTheme.fontBold(21f));
+        btnStart.setBackground(UiTheme.SUCCESS_GREEN);
+        btnStart.setForeground(UiTheme.SURFACE_WHITE);
         btnStart.setFocusPainted(false);
-        btnStart.setPreferredSize(new Dimension(280, 58));
+        btnStart.setPreferredSize(new Dimension(300, 58));
 
         gbc.gridy = 1;
         centerPanel.add(btnStart, gbc);
 
         btnRules = new JButton("Regeln & Anleitung");
-        btnRules.setFont(new Font("SansSerif", Font.BOLD, 16));
-        btnRules.setBackground(new Color(31, 78, 121));
-        btnRules.setForeground(Color.WHITE);
+        btnRules.setFont(UiTheme.fontBold(16f));
+        btnRules.setBackground(UiTheme.PRIMARY_BLUE);
+        btnRules.setForeground(UiTheme.SURFACE_WHITE);
         btnRules.setFocusPainted(false);
-        btnRules.setPreferredSize(new Dimension(280, 44));
+        btnRules.setPreferredSize(new Dimension(300, 46));
 
         gbc.gridy = 2;
         centerPanel.add(btnRules, gbc);
 
         btnExitToCollection = new JButton("Zurück zu darkIT");
-        btnExitToCollection.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        btnExitToCollection.setBackground(new Color(220, 226, 232));
-        btnExitToCollection.setForeground(new Color(40, 40, 40));
+        btnExitToCollection.setFont(UiTheme.fontRegular(15f));
+        btnExitToCollection.setBackground(UiTheme.NEUTRAL_SURFACE);
+        btnExitToCollection.setForeground(UiTheme.TEXT_DARK);
         btnExitToCollection.setFocusPainted(false);
-        btnExitToCollection.setPreferredSize(new Dimension(280, 40));
+        btnExitToCollection.setPreferredSize(new Dimension(300, 42));
 
         gbc.gridy = 3;
         centerPanel.add(btnExitToCollection, gbc);
 
-        JLabel footerLabel = new JLabel("darkIT Spielesammlung  |  Für Kinder & Jugendliche (6–14 Jahre)", SwingConstants.CENTER);
-        footerLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        footerLabel.setForeground(new Color(100, 110, 120));
-        footerLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 12, 10));
-
         add(headerPanel, BorderLayout.NORTH);
         add(centerPanel, BorderLayout.CENTER);
-        add(footerLabel, BorderLayout.SOUTH);
     }
 
     public void setHighscore(int highscore) {

@@ -2,7 +2,6 @@ package chat_guard.gui;
 
 import javax.swing.JPanel;
 import java.awt.BasicStroke;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -13,11 +12,6 @@ import java.awt.geom.Path2D;
  * Zeichnet 3 Sterne (0 bis 3 gefüllt) per Graphics2D ohne Emoji-Zeichen.
  */
 public class StarRatingPanel extends JPanel {
-
-    private static final Color COLOR_FILLED = new Color(243, 176, 22);
-    private static final Color COLOR_FILLED_BORDER = new Color(186, 120, 12);
-    private static final Color COLOR_EMPTY = new Color(224, 229, 235);
-    private static final Color COLOR_EMPTY_BORDER = new Color(176, 184, 194);
 
     private int stars;
     private final int starSize;
@@ -59,10 +53,10 @@ public class StarRatingPanel extends JPanel {
             boolean filled = i < stars;
             Path2D star = createStar(cx, cy, outerR, innerR);
 
-            g2.setColor(filled ? COLOR_FILLED : COLOR_EMPTY);
+            g2.setColor(filled ? UiTheme.WARNING_ORANGE : UiTheme.NEUTRAL_SURFACE);
             g2.fill(star);
             g2.setStroke(new BasicStroke(1.5f));
-            g2.setColor(filled ? COLOR_FILLED_BORDER : COLOR_EMPTY_BORDER);
+            g2.setColor(filled ? UiTheme.WARNING_ORANGE : UiTheme.BORDER_NEUTRAL);
             g2.draw(star);
         }
 

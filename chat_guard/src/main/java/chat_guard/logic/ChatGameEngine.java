@@ -272,14 +272,14 @@ public class ChatGameEngine {
 
     public int getRecommendedTimerDelayMs() {
         int baseDelay = switch (level) {
-            case 1 -> 5600;
-            case 2 -> 4600;
-            default -> 3900;
+            case 1 -> 7200;
+            case 2 -> 5600;
+            default -> 4600;
         };
         int minDelay = switch (level) {
-            case 1 -> 4000;
-            case 2 -> 3100;
-            default -> 2600;
+            case 1 -> 5400;
+            case 2 -> 4000;
+            default -> 3200;
         };
         int stepPer300Points = switch (level) {
             case 1 -> 200;
